@@ -113,6 +113,114 @@ here.
   motor pattern with in-editor navigation** where possible, reducing the
   number of distinct "moving around" rules the user holds simultaneously.
 
+## Layout metrics (quantitative vocabulary)
+
+Teams should reason in these terms, not "feels closer to home row." All
+definitions from `research/references.md` (analyzers section).
+
+- **SFB (Same-Finger Bigram):** the dominant comfort/speed metric. Target
+  < 1% (excellent), 1-1.5% (good), < 2% (acceptable). On a 34-key board this
+  applies to *symbol/layer* key pairs as much as letters — e.g. two symbols
+  that must be typed in sequence and both land on the same finger's combo.
+- **dSFB (Double SFB):** same finger over a 1-key gap. Oxey weights ~0.11× SFB.
+- **LSB:** ambiguous — Cyanophage = Lateral Stretch Bigram (column stretch);
+  community = Same-Hand Bigram (poor alternation). Disambiguate in writing.
+- **Scissor:** same-hand keys two rows apart on adjacent fingers. Awkward.
+- **Roll (Inward > Outward):** fastest, most comfortable same-hand sequence.
+  Prioritize frequent short sequences (digraphs, `()`, `->`, `==`) as rolls.
+- **Redirect:** same-hand trigram that changes direction; "bad redirects"
+  (no index finger) are worse.
+- **Alternate:** opposite-hand consecutive keys; most comfortable; maximize.
+- **Finger travel:** keep high-frequency keys on home row / anchored positions.
+
+## Alpha layout theory (letters are OUT OF SCOPE — but theory transfers)
+
+User's alphas are QWERTY and stay QWERTY (SKILL.md constraint). The *theory*
+below is for evaluating symbol/layer placement, not letter shuffling:
+
+- **Roll quality over raw distance.** A layout with more inward/outward rolls
+  but slightly more travel beats one with less travel but more redirects/SFBs.
+- **Hand alternation reduces fatigue** more than minimizing same-hand stretches
+  alone. When placing mirrored symbol pairs (`()`, `[]`, `{}`), put the open
+  and close on opposite hands so the "open then close" motion alternates.
+- **High-frequency symbols deserve anchored positions.** `()`, `.`, `,`, `_`,
+  `"` should be on home row or anchored thumb-adjacent positions, not on a
+  far row reached only via a layer.
+- **Consistent roll direction per hand** is learnable; inconsistent direction
+  (redirects) is not. Prefer layered symbol layouts where the common digraphs
+  flow in one direction.
+
+## Symbol / punctuation frequency (code context)
+
+From developer keylogs (applies to *this* user's vim+code workflow):
+
+| Symbol | % of symbols | Where it should live |
+|--------|-------------|---------------------|
+| `.` | 11.5% | Base layer, mod-morph to `:` |
+| `,` | 6.5% | Base layer, mod-morph to `;` |
+| `:` | 23.8% | Base layer (vim `:w/:q`, Rust types) — via morph from `.` |
+| `_` | 9.1% | Base layer (snake_case, 86% next to letters) |
+| `(` `)` | 8.5% each | Home-row combo or base; mirrored |
+| `"` | 6.2% | Base or easy combo (strings) |
+| `;` | 3.0% | Easy morph/combo (C-like, Rust) |
+| `=` | 3.9% | Easy combo |
+| `-` | 3.6% | Easy combo (arrows) |
+| `{` `}` | 3.7% each | Combo or layer |
+| `[` `]` | 2.4% each | Combo or layer |
+| `/` | 2.7% | Combo (vim search, paths) |
+| `#` | 1.9% | Vertical combo (preprocessor) |
+| `->` `=>` `>=` `<=` `|>` | very common | Arrow combos (programmer bigrams) |
+
+**Principle:** combos over layers for high-frequency symbols (every combo is
+faster than a thumb-move + layer activation). Push only low-frequency symbols
+(`@`, `~`, `^`, `*`, `&`, `%`, `\`) to a layer or vertical combo.
+
+## Callum's Mods vs HRM (when to reconsider modifier strategy)
+
+- **HRM** (current baseline): hold a home-row key → modifier; tap → letter.
+  Fast for chording (hold mod + tap target simultaneously) but timing-sensitive
+  and a known source of misfires. The baseline's `balanced` + `require-prior-
+  idle-ms` + `hold-trigger-on-release` config makes it effectively timerless.
+- **Callum's Mods:** tap a home-row key → sticky modifier (consumed by next
+  key). No timing issues, no misfires, but every chord is two keypresses.
+- **Trade-off:** HRM wins on chording speed; Callum wins on reliability and
+  zero cognitive load. If a user reports HRM misfires that tuning can't fix,
+  Callum is the principled fallback — and ZMK supports it natively via `&sk`.
+- **For Zyraft:** not proposed as a change (evolution-not-invention); listed so
+  a team can cite it if a specific HRM failure mode is named by the user.
+
+## Conditional / combined layers (advanced)
+
+- A conditional layer (e.g. FN+NUM → SYS) reduces total layer count without
+  adding new physical bindings to learn — *when* the combination is rare enough
+  not to conflict with either source layer's normal use.
+- ZMK supports **chained** conditional layers (a `then-layer` can satisfy
+  another config's `if-layers`) and **multiple** conditional-layer configs.
+- Mental-model cost is nonzero; weigh against the layer-count savings.
+
+## Data-driven layout generation (keyboard_layout_optimizer)
+
+- **Personalization beats citation.** Rather than citing "layout X puts `(` on
+  home row," feed the user's *actual* corpus (code + vimrc + prose) into
+  `dariogoetz/keyboard_layout_optimizer` with the `crkbd.yml` 34-key geometry,
+  fix the QWERTY alphas, and use the generated symbol→key assignment as
+  *evidence* for placement decisions. This satisfies the "ground everything in
+  the actual input keymap / user workflow" constraint far better than porting a
+  community layout.
+- **The optimizer outputs an assignment, not ZMK behaviors.** It tells you
+  *which symbol goes on which physical key* to minimize weighted typing cost for
+  *your* corpus + *your* geometry. The tournament team still maps that
+  assignment onto ZMK mechanisms (HRM, combos, layers, mod-morphs) — the
+  optimizer does not design behaviors.
+- **Refine, don't regenerate.** Use `optimize_genetic` with fixed alphas to
+  evolve the user's existing symbol placement, keeping the result recognizable
+  (evolution-not-invention). `optimize_sa` is for from-scratch generation only.
+- **Metric weights are a policy choice.** KLO's default weights (finger_repeats
+  780, modifier_usage 100, hand_disbalance 40) encode a specific ergonomic
+  philosophy. If the user's priority differs (e.g. maximum rolls over minimum
+  finger repeats), the weighting is configurable — but changing weights is a
+  scope decision the user should endorse, not a silent tweak.
+
 ## Migration cost, generally
 
 - **Cost is not linear in "how many keys moved."** A single change to a
