@@ -72,6 +72,9 @@ here.
   physical bindings to learn, when the combination is rare enough not to
   conflict with either source layer's normal use — but they add a nonzero
   mental model cost that must be weighed against that savings.
+- **Thumb combo for layer lock** (both thumbs same-side = lock current
+  layer) is a low-cost way to avoid sustained thumb holds for long
+  layer operations. Cheaper than adding a dedicated toggle key.
 
 ## Modifier philosophy / home-row mods
 
@@ -87,6 +90,12 @@ here.
   Gui paired with keys that are frequently used in OS-level shortcuts the
   user already relies on — not simply assigned by finger-strength ranking
   in isolation.
+- **HRM finger assignment is not fixed.** Alternative assignments exist:
+  LCTL/A + LALT/S + LGUI/D + LSFT/F (baseline), or LALT/A + LCTL/D +
+  LSFT/F (FinalFerrisKey34), or LCTL/A + LALT/R + LGUI/S + LSFT/T
+  (shweep). Evaluate which assignment best serves this user's specific
+  co-occurrence patterns (e.g., Ctrl+A for select-all on A, Ctrl+C for
+  copy on C handled via combos, etc.).
 
 ## Programming-specific
 
@@ -101,6 +110,13 @@ here.
   mirrored placement** (typically adjacent keys on opposite sides of a
   split, or adjacent columns on one side) so the motor pattern for
   "open, then close" is consistent regardless of which pair is used.
+- **Paired-bracket macros** (a single key that inserts `()` with cursor
+  between, etc.) can dramatically reduce keystrokes for a programmer.
+  Evaluate whether a dedicated keycode for `()`, `[]`, `{}` insertion
+  beats a two-key combo or layer-based approach.
+- **Low-frequency alpha keys can double as layer taps** without meaningful
+  impact on typing speed. E.g., Q (lowest-frequency letter in English and
+  programming) on right pinky is a strong candidate for LT behavior.
 
 ## Vim-specific
 
@@ -112,6 +128,23 @@ here.
 - **Window/pane navigation (Vim splits, tmux panes) benefits from sharing a
   motor pattern with in-editor navigation** where possible, reducing the
   number of distinct "moving around" rules the user holds simultaneously.
+- **The `:` key (Vim command line prefix) should be on a strong finger
+  position.** Vim users type `:` hundreds of times daily. Its placement
+  is disproportionately impactful on daily comfort.
+
+## Thumb-cluster design
+
+- **Which layers go on which thumb is a real design decision, not an
+  implementation detail.** The baseline uses: shift hold (LH1), space/nav
+  (LH0), ret/fn (RH0), bspc/num (RH1). Alternatives: tab/mouse (LH0),
+  space/nav (RH0), bspc/num (RH1), enter/sym (RH0) — or any permutation.
+  Evaluate by: (a) which thumb is idle during common typing patterns,
+  (b) whether layer-access symmetry helps or hinders, (c) whether a
+  frequently-used layer (NAV, SYM) should be on the non-dominant thumb
+  to leave the dominant thumb free.
+- **Thumb combo for layer lock** — both left thumbs held together or both
+  right thumbs held together can lock a layer without consuming permanent
+  space. Simple, discoverable, low cognitive load.
 
 ## Migration cost, generally
 

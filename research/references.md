@@ -47,12 +47,23 @@ For every source below: read it, then answer explicitly (per
   proposed change to HRM timing must be evaluated against *why* this
   specific configuration was chosen originally, not against HRM folklore in
   general.
-- **malparty/shweep** — community Ferris-family layout; useful for
-  Ferris-specific thumb/column reasoning given matching hardware geometry.
-- **conner-mcnicholas/FinalFerrisKey34** — same hardware class (34-key
-  Ferris); useful as a comparison point for how another Ferris user
-  resolved symbol-layer and thumb-cluster tradeoffs, not as a source to
-  port from.
+- **malparty/shweep** — 34-key Ferris-family layout (QMK). Notable:
+  - Thumbs: Tab=Mouse, Space=Nav, BSPC=Num, Enter=Sym — different layer-access philosophy than baseline
+  - HRMs: LCTL/A, LALT/R, LGUI/S, LSFT/T on left; RSFT/N, RGUI/E, RALT/I, RCTL/O on right
+  - Bottom row: Z=Mouse2, K/H/COMMA/DOT, /=RGB layer
+  - Q on right pinky = LT to send-string layer (low-frequency letter double-duties)
+  - GAME layer, RGB control layer
+  - Custom send-string macros for email, git, French accents
+  - Mega-click auto-repeat for mouse
+- **conner-mcnicholas/FinalFerrisKey34** — 34-key Ferris-family (QMK). Notable:
+  - Thumbs: Tab=layer1(SPACE), Space=layer2(hold), BSPC=layer3(NAV+MOUSE), Enter=layer4(MACROS)
+  - HRMs: LALT/S, LCTL/D, LSFT/F on left; RSFT/J, RCTL/K, LALT/L on right. Z=LGUI, /=RGUI
+  - Custom paired-bracket keycodes: `PY_PAR` → `()`, `PY_BRK` → `[]`, `PY_CRL` → `{}` with cursor inside
+  - Tap dance: Q = tap=Q, double-tap=Esc
+  - Thumb combo: both left thumbs or both right thumbs = layer lock
+  - Mouse layer: left hand has mods, right hand has movement + scroll
+  - Symbols layer: unicode arrows (↑ → ← ↓), degree symbol
+  - Macros layer: bracket pairs, number-thousand separator, GRUB boot string
 
 ## Human-factors / HCI material
 
@@ -96,6 +107,11 @@ For every source below: read it, then answer explicitly (per
   keymap-position-specific reason from `baseline/current-keymap-notes.md`,
   not "because layout X does it this way."
 - Do not treat this list as exhaustive — if a team identifies a more
-  directly relevant principle from elsewhere, it may use it, but must cite
+  directly relevant reference from elsewhere, it may use it, but must cite
   it with the same rigor (what principle, why it applies here specifically,
   whether a lower-cost path exists).
+
+## Additional references (user-provided for this run)
+
+- **conner-mcnicholas/FinalFerrisKey34** (already listed above) — principles: thumb combo for layer lock, paired-bracket macros, alternate HRM finger assignment, tap-dance Q/Esc, mouse layer layout
+- **malparty/shweep** (already listed above) — principles: Tab=Mouse thumb, different HRM assignment (R S T / N E I O), low-frequency letters as layer taps, send-string macros

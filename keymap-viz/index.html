@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyraft Evolved — Keymap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d0d0f;
+    color: #e1e1e3;
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f0f0f2;
+    margin-bottom: 0.25rem;
+  }
+  .subtitle {
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .subtitle a { color: #6af; text-decoration: none; }
+  .subtitle a:hover { text-decoration: underline; }
+  .layer-tabs {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .layer-tab {
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #2a2a2e;
+    background: #1a1a1e;
+    color: #888;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .layer-tab:hover { background: #25252a; color: #ccc; }
+  .layer-tab.active {
+    background: #2a5af0;
+    border-color: #3a6aff;
+    color: #fff;
+  }
+  .layer-container { display: none; }
+  .layer-container.active { display: block; }
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-bottom: 0.3rem;
+  }
+  .row .spacer { width: 2.8rem; }
+  .key {
+    width: 3.6rem;
+    height: 3.2rem;
+    border-radius: 6px;
+    background: #1a1a20;
+    border: 1px solid #2a2a30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+    transition: all 0.1s;
+    cursor: default;
+  }
+  .key .top-label {
+    font-size: 0.5rem;
+    color: #666;
+    font-weight: 400;
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .key .bottom-label {
+    font-size: 0.45rem;
+    color: #555;
+    font-weight: 400;
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .key.alpha { background: #1e1e26; border-color: #2e2e36; }
+  .key.hrm { background: #1a2a2e; border-color: #1a4a4e; }
+  .key.hrm .bottom-label { color: #3aa; }
+  .key.morph { background: #2a1a2e; border-color: #4a1a4e; }
+  .key.morph .bottom-label { color: #a4a; }
+  .key.thumb { background: #1e2a1a; border-color: #2e4a2a; }
+  .key.thumb .bottom-label { color: #4a4; }
+  .key.combo { background: #2a221a; border-color: #4a3a1a; }
+  .key.combo .bottom-label { color: #ca4; }
+  .key.combo-bracket { background: #1a2a3e; border-color: #1a4a6e; }
+  .key.combo-bracket .bottom-label { color: #4af; font-weight: 600; }
+  .key.combo-bracket.win { background: #0a2a1e; border-color: #0a4a2e; }
+  .key.combo-bracket.win .bottom-label { color: #4f8; }
+  .key.sym { background: #2a1a1a; border-color: #4a2a2a; }
+  .key.sym .bottom-label { color: #a44; }
+  .key.changed { outline: 2px solid #f84; outline-offset: -1px; }
+  .key.changed::after {
+    content: "●";
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.4rem;
+    color: #f84;
+  }
+  .key.added { outline: 2px solid #4f8; outline-offset: -1px; }
+  .key.added::after {
+    content: "+";
+    position: absolute;
+    top: 0px;
+    right: 5px;
+    font-size: 0.6rem;
+    color: #4f8;
+    font-weight: 700;
+  }
+  .gap { width: 1.2rem; }
+  .thumb-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    padding-left: 6rem;
+  }
+  .thumb-row .key { width: 4rem; }
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 1.5rem 0 0.5rem;
+    font-size: 0.7rem;
+    color: #777;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-swatch {
+    width: 0.7rem; height: 0.7rem;
+    border-radius: 2px;
+    border: 1px solid #333;
+  }
+  .cost-box {
+    background: #15151a;
+    border: 1px solid #2a2a30;
+    border-radius: 10px;
+    padding: 0.8rem 1.2rem;
+    margin: 1rem 0 1.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  .cost-box strong { color: #f0f0f2; }
+  .cost-box .highlight { color: #4f8; font-weight: 600; }
+  .footer {
+    margin-top: 2rem;
+    font-size: 0.7rem;
+    color: #555;
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    .key { width: 2.8rem; height: 2.6rem; font-size: 0.75rem; }
+    .thumb-row { padding-left: 0; }
+    .row .spacer { width: 1.5rem; }
+    .gap { width: 0.6rem; }
+    h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Zyraft Evolved</h1>
+<div class="subtitle">
+  34-key split · R1 (SYM dedup + NUM fill + RH0 <code>)</code>) + R2 (cross-hand bracket combos) · 
+  <a href="zyraft-evolved.keymap">Download .keymap</a>
+</div>
+
+<div class="cost-box">
+  <strong>Migration cost from baseline: 26</strong>
+  <span style="color:#666"> — </span>
+  R1: SYM dedup + NUM fill + <code>)</code> on RH0 <span style="color:#666">(17)</span>
+  <span style="color:#555"> · </span>
+  R2: <code>() [] {}</code> combos <span style="color:#666">(9)</span>
+  <br>
+  <span style="color:#666">No base layer keys moved · No thumb reassigned · No HRM retuned</span>
+</div>
+
+<div class="layer-tabs" id="tabs"></div>
+
+<div id="layers"></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:#1e1e26"></div> Alpha</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#1a2a2e"></div> HRM</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#1e2a1a"></div> Thumb</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#2a1a2e"></div> Mod-morph</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#2a221a"></div> Combo</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#1a2a3e"></div> Bracket combo</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#f84"></div> Changed (R1)</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#4f8"></div> Added (R2)</div>
+</div>
+
+<div class="footer">
+  Generated from tournament results · 
+  <a href="FINAL_REPORT.md">Round 1 report</a> · 
+  <a href="FINAL_REPORT_R2.md">Round 2 report</a>
+</div>
+
+<script>
+const LAYERS = {
+  BASE: {
+    label: 'BASE',
+    left: [
+      ['Q', '', 'W', '', 'E', '', 'R', '', 'T', '', '', 'Y', '', 'U', '', 'I', '', 'O', '', 'P', ''],
+      ['A', 'CTRL', 'S', 'ALT', 'D', 'GUI', 'F', 'SHFT', 'G', '', '', 'H', '', 'J', 'SHFT', 'K', 'GUI', 'L', 'ALT', ';', 'CTRL'],
+      ['Z', '', 'X', '', 'C', '', 'V', '', 'B', '', '', 'N', '', 'M', '', ',,;,<', '.,:,’', '?,!', ''],
+      ['shift', 'space/nav', '', 'ret/fn', 'bspc/num']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['hrm','','hrm','','hrm','','hrm','','alpha','','','alpha','','hrm','','hrm','','hrm','','hrm',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','morph','','morph','','morph',''],
+      ['thumb','thumb','','thumb','thumb']
+    ],
+    thumbs: ['LH1','LH0','','RH0','RH1']
+  },
+  NAV: {
+    label: 'NAV (hold SPACE)',
+    left: [
+      ['F4', '', '—', '', '⇥', '', '↔', '', '—', '', '', '⇞', '', '⌫w', '', '↑', '', '⌦w', '', '—'],
+      ['⌘', '', '⌥', '', '⇧', '', '⌃', '', '—', '', '', '⇟', '', '←/↖', '', '↓/⌃↘', '', '→/↗', '', '⏎'],
+      ['↩', '', '↪', '', '—', '', '—', '', '—', '', '', '⎀', '', '⇥', '', '—', '', '—', '', '—'],
+      ['—', '—', '', '—', '✕']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','alpha','','alpha','alpha']
+    ],
+    thumbs: ['—','—','','—','✕']
+  },
+  FN: {
+    label: 'FN (hold RET)',
+    left: [
+      ['F12','','F7','','F8','','F9','','—','','','—','','⏮','','🔊+','','⏭','','—'],
+      ['F11','','F4','','F5','','F6','','—','','','—','','◁▷','','🔊-','','▷◁','','—'],
+      ['F10','','F1','','F2','','F3','','—','','','📌','','📌','','⊞','','—','','—'],
+      ['—','—','','🔇','▶⏸']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['hrm','','hrm','','hrm','','hrm','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','alpha','','alpha','alpha']
+    ],
+    thumbs: ['—','—','','🔇','▶⏸']
+  },
+  NUM: {
+    label: 'NUM (hold BSPC)',
+    left: [
+      ['—','','7','','8','','9','','—','','','—','','9','','8','','7','','—'],
+      ['0','','4','','5','','6','','—','','','—','','6','','5','','4','','0⌃'],
+      ['—','','1','','2','','3','','—','','','—','','3','','2','','1','','—'],
+      ['—','—','','—','—']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','changed','alpha','changed','alpha','changed','alpha','','alpha'],
+      ['hrm','changed','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha','','hrm','changed'],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','changed','alpha','changed','alpha','changed','alpha','','alpha'],
+      ['alpha','alpha','','alpha','alpha']
+    ],
+    thumbs: ['—','—','','—','—'],
+    notes: ['R1: right-hand mirrored numpad added']
+  },
+  SYM: {
+    label: 'SYM (combo RT3+RT4)',
+    left: [
+      ['{','','&','','*','','(','','}','','','6','','7','','8','','9','','0'],
+      ["'",'','$','','%','','^','','+','','','"','','?','','=','',':','','|'],
+      ['—','','~','','!','','@','','#','','','|','','_','','_','','-','','\\'],
+      ['—','(','','—','/']
+    ],
+    classes: [
+      ['sym','','sym','','sym','changed','sym','','sym','','','sym','','sym','','sym','','sym','','sym',''],
+      ['sym','','sym','','sym','','sym','','sym','','','sym','','sym','','sym','changed','sym','changed','sym','changed'],
+      ['sym','','sym','','sym','','sym','','sym','','','sym','','sym','changed','sym','changed','sym','changed','sym','changed'],
+      ['sym','sym','','sym','sym']
+    ],
+    thumbs: ['—','(','','—','/'],
+    notes: ['R1: dedup (RM2=, RM4=|, RB2=_, RB4=\\, RM3=:) · R1: RH0=)']
+  },
+  SYS: {
+    label: 'SYS (FN+NUM)',
+    left: [
+      ['🪟','','🍏','','🐧','','—','','—','','','🔌','','📡','','—','','—','','—'],
+      ['BT0','','BT1','','BT2','','BT3','','CLR','','','🔄','','—','','—','','—','','—'],
+      ['🔓','','—','','—','','—','','🔁','','','🔁','','—','','—','','—','','—'],
+      ['—','—','','—','—']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','alpha','','alpha','alpha']
+    ],
+    thumbs: ['—','—','','—','—']
+  },
+  MOUSE: {
+    label: 'MOUSE (toggle LT2+LT1)',
+    left: [
+      ['—','','—','','—','','—','','—','','','—','','⇞','','↑','','⇟','','—'],
+      ['—','','—','','—','','—','','—','','','↺','','←','','↓','','→','','↻'],
+      ['—','','—','','—','','—','','—','','','—','','⬤','','⬤','','⬤','','—'],
+      ['—','—','','↕','↕']
+    ],
+    classes: [
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','','alpha','','alpha','','alpha','','alpha','','','alpha','','alpha','','alpha','','alpha','','alpha',''],
+      ['alpha','alpha','','alpha','alpha']
+    ],
+    thumbs: ['—','—','','↕','↕']
+  }
+};
+
+const COMBO_PAIRS = [
+  { keys: ['esc', 'ESC'], pos: 'LT3+LT2', cls: 'combo' },
+  { keys: ['mouse toggle'], pos: 'LT2+LT1', cls: 'combo' },
+  { keys: ['tmux ⌃S'], pos: 'LB4+LB3', cls: 'combo' },
+  { keys: ['ldr', 'LEADER'], pos: 'LM2+LM1', cls: 'combo' },
+  { keys: ['alt+⇥'], pos: 'LM3+LM2', cls: 'combo' },
+  { keys: ['⌫'], pos: 'RT1+RT2', cls: 'combo' },
+  { keys: ['⌦'], pos: 'RT2+RT3', cls: 'combo' },
+  { keys: ['num-word'], pos: 'RB3+RB4', cls: 'combo' },
+  { keys: ['magic SYM'], pos: 'RT3+RT4', cls: 'combo' },
+  { keys: ['()', ' () '], pos: 'Z+/?', cls: 'combo-bracket win' },
+  { keys: ['[]', ' [] '], pos: 'S+L', cls: 'combo-bracket' },
+  { keys: ['{}', ' {} '], pos: 'E+I', cls: 'combo-bracket' },
+];
+
+const LAYER_KEYS = Object.keys(LAYERS);
+
+function renderKey(key, cls, i) {
+  const isThumb = i >= 40;
+  const parts = key.split('|');
+  const main = parts[0] || '—';
+  const sub = parts[1] || '';
+  return `<div class="key ${cls}"><span class="top-label"></span>${main}${sub ? `<span class="bottom-label">${sub}</span>` : ''}</div>`;
+}
+
+function render() {
+  const tabs = document.getElementById('tabs');
+  const container = document.getElementById('layers');
+
+  LAYER_KEYS.forEach((lk, idx) => {
+    const l = LAYERS[lk];
+    const tab = document.createElement('button');
+    tab.className = `layer-tab${idx === 0 ? ' active' : ''}`;
+    tab.textContent = l.label;
+    tab.onclick = () => {
+      document.querySelectorAll('.layer-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.layer-container').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`layer-${lk}`).classList.add('active');
+    };
+    tabs.appendChild(tab);
+
+    const div = document.createElement('div');
+    div.id = `layer-${lk}`;
+    div.className = `layer-container${idx === 0 ? ' active' : ''}`;
+
+    if (l.notes) {
+      const note = document.createElement('div');
+      note.style.cssText = 'text-align:center;font-size:0.75rem;color:#f84;margin-bottom:0.8rem;font-family:JetBrains Mono,monospace';
+      note.textContent = l.notes.join(' · ');
+      div.appendChild(note);
+    }
+
+    // Main grid: 4 rows (top, home, bottom, thumbs)
+    // Each row: 10 keys left + gap + 10 keys right
+    for (let r = 0; r < 3; r++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      for (let c = 0; c < 10; c++) {
+        const idx = r * 10 + c;
+        const key = l.left[r] ? (l.left[r][c] || '—') : '—';
+        const cls = l.classes[r] ? (l.classes[r][c] || 'alpha') : 'alpha';
+        row.innerHTML += renderKey(key, cls, idx);
+        if (c === 4) row.innerHTML += '<div class="gap"></div>';
+      }
+      div.appendChild(row);
+    }
+
+    // Thumb row
+    const thr = document.createElement('div');
+    thr.className = 'row';
+    thr.style.marginTop = '0.2rem';
+    // LH2 (inactive), LH1, LH0, gap, RH0, RH1, RH2 (inactive)
+    const thumbKeys = ['', l.left[3] ? l.left[3][0] : '—', l.left[3] ? l.left[3][1] : '—', '', l.left[3] ? l.left[3][3] : '—', l.left[3] ? l.left[3][4] : '—', ''];
+    thumbKeys.forEach((k, i) => {
+      if (i === 0 || i === 6) {
+        thr.innerHTML += '<div style="width:3.6rem"></div>';
+      } else if (i === 3) {
+        thr.innerHTML += '<div class="gap"></div>';
+      } else {
+        thr.innerHTML += renderKey(k, 'thumb', 40 + i);
+      }
+    });
+    div.appendChild(thr);
+
+    container.appendChild(div);
+  });
+
+  // Combo section
+  const comboTitle = document.createElement('h2');
+  comboTitle.style.cssText = 'font-size:1.1rem;font-weight:600;margin:2rem 0 0.8rem;color:#ccc';
+  comboTitle.textContent = 'Key Combos';
+  container.appendChild(comboTitle);
+
+  const comboGrid = document.createElement('div');
+  comboGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.4rem;max-width:700px;width:100%';
+
+  COMBO_PAIRS.forEach(c => {
+    const el = document.createElement('div');
+    el.style.cssText = `padding:0.4rem 0.6rem;border-radius:6px;background:${c.cls.includes('win') ? '#0a2a1e' : c.cls.includes('bracket') ? '#1a2a3e' : '#2a221a'};border:1px solid ${c.cls.includes('win') ? '#0a4a2e' : c.cls.includes('bracket') ? '#1a4a6e' : '#4a3a1a'};font-size:0.75rem;display:flex;flex-direction:column`;
+    const name = c.cls.includes('win') ? `<strong style="color:#4f8">${c.keys[0]}</strong>` : c.cls.includes('bracket') ? `<strong style="color:#4af">${c.keys[0]}</strong>` : `<strong>${c.keys[0]}</strong>`;
+    const output = c.keys[1] || '';
+    el.innerHTML = `${name}<span style="color:#888;font-size:0.65rem">${c.pos} → ${output}</span>`;
+    comboGrid.appendChild(el);
+  });
+
+  container.appendChild(comboGrid);
+}
+
+render();
+</script>
+</body>
+</html>
