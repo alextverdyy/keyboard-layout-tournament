@@ -1,0 +1,174 @@
+/*
+ * candidate-layout-template.keymap
+ *
+ * Structural skeleton for a tournament candidate's final .keymap.
+ * This mirrors the conventions already present in the user's baseline
+ * keymap (zmk-helpers macros, #define-based layer indices, ZMK_HOLD_TAP /
+ * ZMK_MOD_MORPH / ZMK_TAP_DANCE / ZMK_COMBO / ZMK_TRI_STATE helpers) so
+ * that a candidate stays structurally comparable to the original rather
+ * than introducing a different authoring style as an incidental side
+ * effect of "improvement."
+ *
+ * FILL-IN RULES:
+ *   - Every #include, #define, and behavior block that exists in the
+ *     baseline and is NOT being changed by this candidate must be carried
+ *     over verbatim. Do not omit unchanged material.
+ *   - Every layer must be fully specified. No "TBD" bindings. If a layer
+ *     is unchanged from baseline, copy it over unchanged rather than
+ *     writing "same as baseline" as a placeholder — the judge and the
+ *     user both need a flashable, complete file.
+ *   - Mark every changed line with a trailing comment: // CHANGED: <why>
+ *     referencing the specific friction point from the dossier that
+ *     motivated it. Unchanged lines carry no such comment.
+ *   - If this candidate proposes a new community module (e.g. evaluating
+ *     mentaldesk/oskey per research/references.md), add its #include and
+ *     any new config at the top, clearly marked // NEW MODULE: <name>.
+ */
+
+#include <behaviors.dtsi>
+// CARRY OVER: every baseline #include not superseded by this candidate,
+// e.g.:
+// #include <behaviors/num_word.dtsi>
+// #include <behaviors/unicode.dtsi>
+// #include <zmk-helpers/helper.h>
+// #include <dt-bindings/zmk/keys.h>
+// #include <dt-bindings/zmk/bt.h>
+// #include <dt-bindings/zmk/outputs.h>
+// #include "keys_es.h"
+// NEW MODULE (if applicable): #include <...>
+
+/* ---- Layer indices ---- */
+// CARRY OVER baseline layer indices unless this candidate's layer
+// philosophy change explicitly adds/removes a layer (cost per
+// rubric/scoring-rubric.md: "New layer added" = 12,
+// "Layer-access philosophy change" = 15).
+#define DEF 0
+#define NAV 1
+#define FN 2
+#define NUM 3
+#define SYS 4
+#define MOUSE 5
+#define SYM 6
+// If this candidate adds a layer, document it here with its cost tallied
+// in the dossier, e.g.:
+// #define NEWLAYER 7 // NEW LAYER: <reason> — cost: 12 (see dossier §migration)
+
+#define XXX &none
+#define ___ &trans
+
+/* ---- Global defaults ---- */
+// CARRY OVER unless this candidate specifically tunes timing.
+// If tuning, mark with // CHANGED: <reason>, and recompute the migration
+// cost as "Timing parameter tuning" (cost 2 per instance) rather than
+// treating it as free.
+#define QUICK_TAP_MS 175
+
+/* ---- Homerow mods ---- */
+// CARRY OVER the existing MAKE_HRM / hml / hmr definitions unless this
+// candidate is specifically proposing a home-row mod redesign (cost 25 —
+// the highest single-item cost in the model). A redesign at this level
+// must be justified by a named, demonstrated failure of the current
+// "timeless HRM" configuration (see research/references.md,
+// research/principles.md), not by preference.
+
+/* ---- Custom behaviors (mod-morphs, tap-dances, macros, tri-states) ---- */
+// CARRY OVER every existing custom behavior not touched by this candidate.
+// For each NEW or CHANGED behavior, include:
+//   - Its full definition
+//   - A one-line comment stating: what it does on tap / hold / double-tap
+//     / shift+tap / etc. — every trigger condition must be explicit,
+//     per prompts/architect.md and prompts/reviewer.md's hold-tap
+//     ambiguity checks.
+
+/* ---- Combos, leader, mouse ---- */
+// CARRY OVER #include "combos.dtsi", "leader.dtsi", "mouse.dtsi" (or
+// candidate-specific equivalents) unless this candidate changes them —
+// if changed, include the modified file content directly here rather
+// than referencing an unlisted external file, so the candidate is
+// self-contained and reviewable.
+
+/* ---- Keymap ---- */
+
+// CARRY OVER any ZMK_CONDITIONAL_LAYER / ZMK_BASE_LAYER macro definitions
+// from baseline unless this candidate's layer philosophy explicitly
+// changes them.
+
+// ============================================================
+// Layer: Base  (index: DEF)
+// ============================================================
+// FILL IN: full layer body. If alphas are unchanged (they must be, per
+// the QWERTY constraint — see SKILL.md), only home-row mod assignments,
+// thumb-key behaviors, and punctuation-morph targets are candidates for
+// change here. Mark every changed key with // CHANGED: <reason>.
+ZMK_BASE_LAYER(Base,
+  // ... full binding grid here, ASCII-diagrammed the same way as the
+  // baseline (see baseline/current-keymap-notes.md for the exact grid
+  // format already in use) ...
+)
+
+// ============================================================
+// Layer: Nav  (index: NAV)
+// ============================================================
+// FILL IN: full layer body.
+ZMK_BASE_LAYER(Nav,
+  // ...
+)
+
+// ============================================================
+// Layer: Fn  (index: FN)
+// ============================================================
+// FILL IN: full layer body.
+ZMK_BASE_LAYER(Fn,
+  // ...
+)
+
+// ============================================================
+// Layer: Num  (index: NUM)
+// ============================================================
+// FILL IN: full layer body. NOTE — at the time this skill was written,
+// the tournament run had not yet received the complete Num layer (lower
+// row + thumbs), the Sym layer, the Sys layer, the Mouse layer, or
+// combos.dtsi / leader.dtsi / mouse.dtsi from the user. Per
+// controller/tournament-controller.md Gate 0-A, do not fabricate their
+// contents — confirm they've been supplied and recorded in
+// baseline/current-keymap-notes.md before treating this template as
+// ready to fill in for those layers.
+ZMK_BASE_LAYER(Num,
+  // ...
+)
+
+// ============================================================
+// Layer: Sym  (index: SYM)
+// ============================================================
+// FILL IN once baseline data for this layer is available (see note above).
+ZMK_BASE_LAYER(Sym,
+  // ...
+)
+
+// ============================================================
+// Layer: Sys  (index: SYS)
+// ============================================================
+// FILL IN once baseline data for this layer is available (see note above).
+ZMK_BASE_LAYER(Sys,
+  // ...
+)
+
+// ============================================================
+// Layer: Mouse  (index: MOUSE)
+// ============================================================
+// FILL IN once baseline data for this layer is available (see note above).
+ZMK_BASE_LAYER(Mouse,
+  // ...
+)
+
+/*
+ * END-OF-FILE CHECKLIST for whoever fills this template in:
+ *   [ ] Every layer present in the baseline is present here (none silently
+ *       dropped).
+ *   [ ] Every changed line has a // CHANGED: comment.
+ *   [ ] Every new behavior's tap/hold/double-tap conditions are explicit.
+ *   [ ] File is a complete, flashable keymap — no "..." placeholders
+ *       remain in the final submitted version.
+ *   [ ] Migration cost tally in the dossier matches what's actually
+ *       different in this file, line for line.
+ */
