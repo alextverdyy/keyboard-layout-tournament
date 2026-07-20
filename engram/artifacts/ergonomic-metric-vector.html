@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+node:        ergonomic-metric-vector
+topic:       zmk-ferris-keymap-design
+generated:   2026-07-19
+interests:   nvim, 3d-printers, coding
+scaffold:    comfortable
+contract:    engram/skills/_shared/explorable-contract.md (v2)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout quality is multi-dimensional</title>
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1a1a1a; --muted:#666; --line:#e5e5e0;
+  --accent:#2a6f97; --accent-soft:#e8f1f7;
+  --good:#3b8a4e; --bad:#b54a4a; --warn:#c08a1e;
+  --bar:#d8e2eb; --bar-fill:#2a6f97;
+}
+:root[data-theme="dark"]{
+  --bg:#161616; --fg:#e8e8e6; --muted:#9a9a96; --line:#2a2a2a;
+  --accent:#7fb6d4; --accent-soft:#1d2e3a;
+  --good:#7fc88d; --bad:#e07b7b; --warn:#e0bf6b;
+  --bar:#26303a; --bar-fill:#7fb6d4;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);
+     font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+     max-width:920px;margin-inline:auto}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+h2{font-size:16px;font-weight:600;margin:24px 0 8px}
+h3{font-size:14px;font-weight:600;margin:16px 0 6px;color:var(--muted)}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.gate{background:var(--accent-soft);border:1px solid var(--accent);
+       border-radius:6px;padding:16px;margin:16px 0}
+.gate h2{margin-top:0}
+button{font:inherit;background:var(--accent);color:#fff;border:0;
+        border-radius:4px;padding:8px 14px;cursor:pointer}
+button.secondary{background:transparent;color:var(--accent);
+                border:1px solid var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.locked{filter:blur(4px);pointer-events:none;user-select:none}
+.slider-row{display:grid;grid-template-columns:140px 1fr 50px;gap:12px;
+            align-items:center;margin:8px 0}
+input[type=range]{width:100%}
+.candidate{border:1px solid var(--line);border-radius:6px;padding:12px;
+           margin:8px 0;background:var(--bg)}
+.candidate h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.candidate h3 .score{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.candidate .breakdown{display:grid;grid-template-columns:repeat(5,1fr);
+                      gap:6px;margin-top:8px}
+.candidate .metric{padding:4px;border-radius:3px;background:var(--line);
+                   font-size:11px;text-align:center}
+.candidate .metric .lbl{display:block;color:var(--muted);margin-bottom:2px}
+.candidate .metric .val{font-variant-numeric:tabular-nums;font-weight:600}
+.reorder-hint{font-size:12px;color:var(--muted);font-style:italic;
+              margin-top:8px}
+.retrieval{background:var(--accent-soft);border-left:3px solid var(--accent);
+           padding:12px 16px;margin:16px 0;border-radius:0 4px 4px 0}
+.retrieval .answer{display:none;margin-top:8px;padding:8px;
+                   background:var(--bg);border-radius:3px;font-size:13px}
+.retrieval.revealed .answer{display:block}
+code{background:var(--line);padding:1px 5px;border-radius:3px;font-size:13px}
+.kbd{font-family:ui-monospace,SF Mono,Menlo,monospace;font-size:12px;
+     padding:1px 6px;border:1px solid var(--line);border-radius:3px;
+     background:var(--bg)}
+</style>
+</head>
+<body>
+
+<h1>Layout quality is multi-dimensional</h1>
+<p class="muted">ergonomic-metric-vector · zmk-ferris-keymap-design</p>
+
+<p>A good keymap isn't a single number. It's a <em>vector</em> of measurements — travel, redirects, rolls, weak-finger load, same-hand bigrams — and the weighting between them is <em>your</em>, not universal. Drag the sliders and watch candidates exchange rank.</p>
+
+<hr>
+
+<!-- ============ CLAUSE 1: PREDICTION GATE ============ -->
+<div class="gate" id="gate">
+  <h2>Commit before you unlock</h2>
+  <p>Without touching anything: <strong>which of these four 34-key layouts do you think scores best <em>overall</em>?</strong></p>
+  <p class="muted">(There is no universal right answer. The point is to see what your weighting predicts vs. what different weightings produce.)</p>
+  <div id="gate-options" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+    <button class="secondary" data-pick="qwerty">Stock QWERTY 34-key</button>
+    <button class="secondary" data-pick="zyraft">zyraft (yours)</button>
+    <button class="secondary" data-pick="column">Column-staggered alt</button>
+    <button class="secondary" data-pick="homerow">All letters on home row</button>
+  </div>
+  <p id="gate-status" class="muted" style="margin:0"></p>
+</div>
+
+<!-- ============ CLAUSE 2: GUIDED MANIPULABLE MODEL ============ -->
+<div id="model" class="locked">
+<h2>The vector</h2>
+<p>Five independent dimensions. Set each cost to what <em>your</em> hands and workflow care about:</p>
+
+<div id="sliders">
+  <div class="slider-row">
+    <label>Travel cost</label>
+    <input type="range" min="0" max="100" value="50" data-w="travel">
+    <output>50</output>
+  </div>
+  <div class="slider-row">
+    <label>Redirect cost</label>
+    <input type="range" min="0" max="100" value="50" data-w="redirects">
+    <output>50</output>
+  </div>
+  <div class="slider-row">
+    <label>Same-hand roll cost</label>
+    <input type="range" min="0" max="100" value="30" data-w="rolls">
+    <output>30</output>
+  </div>
+  <div class="slider-row">
+    <label>Weak-finger load</label>
+    <input type="range" min="0" max="100" value="70" data-w="weakfinger">
+    <output>70</output>
+  </div>
+  <div class="slider-row">
+    <label>Same-hand bigram cost</label>
+    <input type="range" min="0" max="100" value="40" data-w="samehand">
+    <output>40</output>
+  </div>
+</div>
+
+<p class="muted">Default weights reflect a typical coder's intuition. Your fingers, your call.</p>
+
+<hr>
+
+<h2>Live ranking</h2>
+<p>Lower is better. Each score is a weighted sum of the dimension costs below it — try moving a slider and watch the order change.</p>
+
+<div id="ranking"></div>
+
+<p class="reorder-hint" id="reorder-hint" style="display:none">
+  ↕ The order changed. That's the lesson: there is no single best layout, only best-for-these-weights.
+</p>
+
+<hr>
+
+<h2>Self-explanation</h2>
+<div class="retrieval" id="self-explain">
+  <p><strong>Look at the breakdown for <code>zyraft</code> vs <code>column</code>. Now crank <em>Travel cost</em> to 90. Which jumps ahead and why?</strong></p>
+  <textarea id="se-text" rows="3" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);resize:vertical"></textarea>
+  <button id="se-reveal" style="margin-top:8px">Reveal a frame</button>
+  <div class="answer">zyraft and homerow win because letters sit near the home row, so travel (distance each finger moves per keypress) is low. column has to reach the top row frequently because letters are spread vertically — under high travel cost that's expensive. The candidates re-rank because the metric that mattered changed.</div>
+</div>
+
+</div><!-- /locked -->
+
+<hr>
+
+<!-- ============ CLAUSE 3: EMBEDDED RETRIEVAL ============ -->
+<h2>Retrieval — write, don't read</h2>
+
+<div class="retrieval" id="r1">
+  <p><strong>Q1.</strong> Name three distinct dimensions of layout quality. For each, give one metric that measures it.</p>
+  <button data-reveal="r1">Reveal a model answer</button>
+  <div class="answer">
+    Any three of: travel (sum of finger distance from home per corpus), redirects (same-hand bigrams that change finger direction), rolls (same-hand bigrams that flow inward/outward comfortably), weak-finger load (fraction of load on pinky/ring vs index/middle), same-hand bigrams (any two-key sequence on one hand), alternation (fraction of bigrams that use different hands). The point isn't the list — it's that they are <em>independent</em>; you can crush one and lose on another.
+  </div>
+</div>
+
+<div class="retrieval" id="r2">
+  <p><strong>Q2.</strong> Two layouts tie on letter frequency but one has 20% more total travel. What does that tell you about the rule "frequency alone decides base-layer placement"?</p>
+  <button data-reveal="r2">Reveal a model answer</button>
+  <div class="answer">It's incomplete. Frequency is the demand side, but you also pay a cost per access (how far, how awkward, whether it interrupts a roll). A frequently-used but far-away letter can be more expensive than a less-frequent but adjacent one. Placement pressure is demand × access cost, not demand alone. This is why <code>expected-access-burden</code> exists as a separate node from <code>representative-frequency</code>.</div>
+</div>
+
+<p class="muted">When you're back with the tutor: report what you wrote in Q1 and Q2. Those become receipts.</p>
+
+<hr>
+
+<!-- ============ CLAUSE 6: BLANK-PAGE ENDING ============ -->
+<h2>Close this tab. Then reconstruct.</h2>
+<p>Without looking back: name four ergonomic dimensions, what each one measures, and what knob in this artifact controlled its weight. (Then reopen and check.)</p>
+
+<script>
+// ---- DATA: candidate layouts with per-metric "cost" scores 0-100 (lower=better) ----
+// Numbers are illustrative, anchored to qualitative properties, not measured.
+const CANDIDATES = {
+  qwerty:    {name:"Stock QWERTY 34-key", travel:78, redirects:65, rolls:55, weakfinger:55, samehand:60},
+  zyraft:    {name:"zyraft (yours)",       travel:42, redirects:48, rolls:38, weakfinger:58, samehand:35},
+  column:    {name:"Column-staggered alt", travel:55, redirects:35, rolls:25, weakfinger:72, samehand:42},
+  homerow:   {name:"All letters on home row", travel:25, redirects:60, rolls:50, weakfinger:80, samehand:70},
+};
+
+// ---- PREDICTION GATE ----
+let committed = null;
+let prevOrder = null;
+const gateStatus = document.getElementById('gate-status');
+document.querySelectorAll('#gate-options button').forEach(b => {
+  b.addEventListener('click', () => {
+    committed = b.dataset.pick;
+    gateStatus.textContent = `Committed: ${b.textContent}. Now drag the sliders below.`;
+    document.getElementById('model').classList.remove('locked');
+    b.style.background = 'var(--accent)';
+    b.style.color = '#fff';
+    document.querySelectorAll('#gate-options button').forEach(o => {
+      if (o !== b) { o.disabled = true; o.style.opacity = .4; }
+    });
+    renderRanking();
+    document.getElementById('model').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+// ---- SLIDERS ----
+const sliders = document.querySelectorAll('#sliders input[type=range]');
+sliders.forEach(s => {
+  s.addEventListener('input', () => {
+    s.nextElementSibling.textContent = s.value;
+    renderRanking();
+  });
+});
+
+function weights() {
+  const w = {};
+  sliders.forEach(s => { w[s.dataset.w] = +s.value; });
+  return w;
+}
+
+function score(c, w) {
+  // Weighted sum, normalized: cost_per_metric * weight_per_metric, divided by sum-of-weights.
+  const num = (w.travel*c.travel + w.redirects*c.redirects + w.rolls*c.rolls
+             + w.weakfinger*c.weakfinger + w.samehand*c.samehand);
+  const den = (w.travel+w.redirects+w.rolls+w.weakfinger+w.samehand) || 1;
+  return num/den;
+}
+
+function renderRanking() {
+  const w = weights();
+  const ranked = Object.entries(CANDIDATES)
+    .map(([k,c]) => ({key:k, ...c, score: score(c,w)}))
+    .sort((a,b) => a.score - b.score);
+
+  const container = document.getElementById('ranking');
+  container.innerHTML = '';
+  ranked.forEach((c,i) => {
+    const div = document.createElement('div');
+    div.className = 'candidate';
+    div.innerHTML = `
+      <h3><span>${i+1}. ${c.name}</span><span class="score">${c.score.toFixed(1)}</span></h3>
+      <div class="breakdown">
+        <div class="metric"><span class="lbl">travel</span><span class="val">${c.travel}</span></div>
+        <div class="metric"><span class="lbl">redirects</span><span class="val">${c.redirects}</span></div>
+        <div class="metric"><span class="lbl">rolls</span><span class="val">${c.rolls}</span></div>
+        <div class="metric"><span class="lbl">weak-finger</span><span class="val">${c.weakfinger}</span></div>
+        <div class="metric"><span class="lbl">same-hand</span><span class="val">${c.samehand}</span></div>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  // reorder detection
+  if (prevOrder) {
+    const cur = ranked.map(r => r.key).join(',');
+    if (cur !== prevOrder) {
+      document.getElementById('reorder-hint').style.display = 'block';
+    }
+  }
+  prevOrder = ranked.map(r => r.key).join(',');
+}
+
+// ---- REVEAL HANDLERS ----
+document.querySelectorAll('[data-reveal]').forEach(b => {
+  b.addEventListener('click', () => {
+    const r = document.getElementById(b.dataset.reveal);
+    r.classList.toggle('revealed');
+    b.textContent = r.classList.contains('revealed') ? 'Hide' : b.textContent.replace('Hide','Reveal a model answer');
+  });
+});
+document.getElementById('se-reveal').addEventListener('click', e => {
+  document.getElementById('self-explain').classList.toggle('revealed');
+  e.target.textContent = document.getElementById('self-explain').classList.contains('revealed') ? 'Hide' : 'Reveal a frame';
+});
+
+// ---- THEME: respect system, allow override ----
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light';
+}
+applyTheme();
+mq.addEventListener('change', applyTheme);
+</script>
+</body>
+</html>
