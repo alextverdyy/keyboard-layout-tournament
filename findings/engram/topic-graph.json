@@ -1,0 +1,1014 @@
+{
+  "topic": "zmk-ferris-keymap-design",
+  "title": "Ferris 34-key migration from Totem 38 — advanced, evidence-driven keymap design",
+  "goal": "Optimize the user's current 38-key Totem keymap for a 34-key Ferris, deliberately rehome the four lost positions, redesign layers and combos around the smaller geometry, and use ergonomic evidence so future edits are principled enough to commit to and live with.",
+  "order": [
+    "ferris-loss-budget",
+    "workflow-action-inventory",
+    "representative-frequency",
+    "ergonomic-metric-vector",
+    "expected-access-burden",
+    "base-slot-allocation",
+    "displacement-ledger",
+    "thumb-gateway-budget",
+    "semantic-layer-topology",
+    "access-state-machines",
+    "hold-tap-resolution",
+    "homerow-mod-safety",
+    "combo-or-layer",
+    "combo-interaction-safety",
+    "modifier-morph-compression",
+    "conditional-layer-compression",
+    "tap-dance-compression",
+    "dynamic-macro-placement",
+    "calibration-loop",
+    "ferris-keymap-capstone",
+    "capstone"
+  ],
+  "nodes": {
+    "ferris-loss-budget": {
+      "claim": "A 38-to-34 migration removes four physical positions, while dropping one thumb key per half explains only two of them, so the actual Totem and Ferris position maps must identify the other two losses.",
+      "probe": "Before assigning any behavior, how do you determine the complete physical deletion budget for this migration?",
+      "rubric": [
+        "Calculates the Ferris geometry as thirty finger positions plus four thumb positions",
+        "States that the total 38-to-34 reduction is four positions",
+        "Accounts for the third thumb on each half as only two of the four deletions",
+        "Uses the actual matrix or position maps to identify the remaining geometry-specific losses"
+      ],
+      "transfer_probe": "A printer carriage redesign removes four mounting points, but only two are visually obvious; what inventory would prevent hidden functions from disappearing?",
+      "why_chain": [],
+      "edges": {
+        "requires": [],
+        "derives_from": [],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": {
+        "affordance": "some",
+        "kind": "structural",
+        "hook": "Overlay the Totem and Ferris position maps and reveal each disappearing position independently."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "workflow-action-inventory": {
+      "claim": "An existing keymap is preserved correctly only when each physical trigger is inventoried with its emitted action, access context, and real workflow role rather than as a keycode alone.",
+      "probe": "What information must be extracted from the current keymap before deciding what can move or disappear?",
+      "rubric": [
+        "Records physical position, layer, and triggering gesture",
+        "Expands behaviors into their tap, hold, sequence, or macro outcomes",
+        "Records dependencies such as combo membership and modifier state",
+        "Connects each outcome to a concrete editing, coding, navigation, or system workflow"
+      ],
+      "transfer_probe": "How would you inventory an nvim mapping whose physical key, mode, operator behavior, and workflow purpose are all different facts?",
+      "why_chain": [],
+      "edges": {
+        "requires": [],
+        "derives_from": [],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "representative-frequency": {
+      "claim": "A workload-weighted blend of COCP, Microsoft Enron, Linux-kernel, and Sol-log frequencies estimates this programmer's demand better than any single generic corpus.",
+      "probe": "Which evidence sources should be combined to estimate this user's real key and sequence demand, and how should their influence be chosen?",
+      "rubric": [
+        "Names COCP, Microsoft Enron, Linux-kernel, and the personal Sol log",
+        "Weights prose, code, commands, and personal activity according to intended use",
+        "Treats the personal log as high-value evidence without assuming a short log is complete",
+        "Extracts relevant action, unigram, and sequence frequencies rather than copying a published layout ranking"
+      ],
+      "transfer_probe": "How would you weight prose, Lua configuration, source code, and command-history data for someone who spends most of the day in nvim?",
+      "why_chain": [
+        "workflow-action-inventory"
+      ],
+      "edges": {
+        "requires": [
+          "workflow-action-inventory"
+        ],
+        "derives_from": [
+          "workflow-action-inventory"
+        ],
+        "contrasts_with": [
+          "ergonomic-metric-vector"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": {
+        "affordance": "high",
+        "kind": "distributional",
+        "hook": "Drag the four corpus weights and watch key, bigram, and command rankings reorder."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "ergonomic-metric-vector": {
+      "claim": "Layout quality is a weighted vector of finger-load balance, total travel, weak-finger load, alternation, rolls, redirects, and same-hand bigrams rather than a single universal score.",
+      "probe": "What independent measurements are needed to make an ergonomic comparison between two candidate keymaps?",
+      "rubric": [
+        "Measures overall finger balance and isolates weak-finger load",
+        "Measures travel or position cost rather than counting presses alone",
+        "Separates alternation, comfortable rolls, redirects, and other same-hand sequences",
+        "Explains that metric weights depend on workload and the user's body rather than producing a universal winner"
+      ],
+      "transfer_probe": "Why would judging a 3D printer's kinematics by maximum speed alone miss acceleration, ringing, motor load, and path-dependent failures?",
+      "why_chain": [],
+      "edges": {
+        "requires": [],
+        "derives_from": [],
+        "contrasts_with": [
+          "representative-frequency"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": true,
+      "viz": {
+        "affordance": "high",
+        "kind": "causal-parameter",
+        "hook": "Change the cost assigned to travel, redirects, rolls, or weak fingers and watch candidate layouts exchange rank."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": "artifacts/zmk-ferris-keymap-design/ergonomic-metric-vector.html"
+    },
+    "expected-access-burden": {
+      "claim": "An action's placement pressure is its observed demand combined with movement, chord, and state-transition costs, so raw frequency alone cannot decide what belongs on base.",
+      "probe": "How do you turn usage evidence and ergonomic measurements into a priority for placing an action?",
+      "rubric": [
+        "Uses observed action or sequence frequency as demand",
+        "Includes reach, finger, chord, and layer-transition costs",
+        "Compares expected burden saved rather than raw popularity",
+        "Allows a less frequent but exceptionally expensive action to outrank a cheap frequent action"
+      ],
+      "transfer_probe": "How would you compare a frequent one-key nvim motion with a rarer editing operation that currently requires a slow layer transition and awkward chord?",
+      "why_chain": [
+        "representative-frequency",
+        "ergonomic-metric-vector"
+      ],
+      "edges": {
+        "requires": [
+          "representative-frequency",
+          "ergonomic-metric-vector"
+        ],
+        "derives_from": [
+          "representative-frequency",
+          "ergonomic-metric-vector"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": true,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "base-slot-allocation": {
+      "claim": "A Ferris base position is earned by high expected burden reduction or by serving as a reliable gateway whose downstream savings exceed the action it displaces.",
+      "probe": "What are the defensible reasons for giving an action one of the Ferris base positions?",
+      "rubric": [
+        "Calculates the opportunity cost of displacing the current occupant",
+        "Accepts either high direct burden reduction or high gateway leverage",
+        "Weights a gateway by the downstream actions it makes cheaper",
+        "Rejects placement based only on inheritance, symmetry, or sentiment"
+      ],
+      "transfer_probe": "When should an nvim command receive a direct mapping instead of remaining behind a leader prefix?",
+      "why_chain": [
+        "ferris-loss-budget",
+        "expected-access-burden"
+      ],
+      "edges": {
+        "requires": [
+          "ferris-loss-budget",
+          "expected-access-burden"
+        ],
+        "derives_from": [
+          "ferris-loss-budget",
+          "expected-access-burden"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": {
+        "affordance": "high",
+        "kind": "structural",
+        "hook": "Rearrange actions on the 34 physical positions and watch workload-weighted burden and displaced opportunity cost update."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "displacement-ledger": {
+      "claim": "Every Totem binding that loses a position must receive exactly one auditable disposition: relocate, combo, layer, eliminate, or replace with a behavior.",
+      "probe": "How should each displaced binding be resolved so that no function vanishes silently during the migration?",
+      "rubric": [
+        "Accounts for all four removed physical positions, including non-thumb geometry differences",
+        "Assigns each displaced action exactly one primary disposition",
+        "Distinguishes preserving an action from preserving its old physical trigger",
+        "Records a workload or ergonomic rationale and a rollback reference for every decision"
+      ],
+      "transfer_probe": "How would a bill-of-materials delta for a printer redesign distinguish removed parts from functions that were relocated or integrated elsewhere?",
+      "why_chain": [
+        "ferris-loss-budget",
+        "workflow-action-inventory",
+        "base-slot-allocation"
+      ],
+      "edges": {
+        "requires": [
+          "ferris-loss-budget",
+          "workflow-action-inventory",
+          "base-slot-allocation"
+        ],
+        "derives_from": [
+          "ferris-loss-budget",
+          "workflow-action-inventory",
+          "base-slot-allocation"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "thumb-gateway-budget": {
+      "claim": "Ferris thumbs should be assigned by frequency, hold duration, and chord compatibility because they are scarce gateways, not merely homes for the former Totem thumb labels.",
+      "probe": "What evidence should decide which four actions occupy the Ferris thumb positions?",
+      "rubric": [
+        "Considers frequency and the duration or repetition of each thumb action",
+        "Checks whether simultaneous actions require the same thumb or incompatible holds",
+        "Accounts for hand alternation, thumb fatigue, and same-thumb transition cost",
+        "Compares each proposed gateway with the action it forces away from a thumb"
+      ],
+      "transfer_probe": "If only four easy controls were available for changing nvim modes and invoking command families, how would you allocate them by workflow rather than tradition?",
+      "why_chain": [
+        "ferris-loss-budget",
+        "expected-access-burden",
+        "displacement-ledger"
+      ],
+      "edges": {
+        "requires": [
+          "ferris-loss-budget",
+          "expected-access-burden",
+          "displacement-ledger"
+        ],
+        "derives_from": [
+          "ferris-loss-budget",
+          "expected-access-burden",
+          "displacement-ledger"
+        ],
+        "contrasts_with": [
+          "homerow-mod-safety"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "semantic-layer-topology": {
+      "claim": "To preserve a portable muscle-memory surface, base carries uninterrupted text and highest-burden actions while navigation, symbols, numbers, and function actions remain coherent, stable relative clusters even if their Ferris access triggers change.",
+      "probe": "What should remain invariant across the Totem and Ferris layer systems, and what is allowed to move?",
+      "rubric": [
+        "Keeps ordinary text entry and justified high-burden actions on base",
+        "Assigns navigation, programming symbols, numbers, and function or system actions to coherent families",
+        "Preserves relative positions and mnemonic structure for retained families",
+        "Allows thumb bindings and layer-entry gestures to change when the physical budget requires it"
+      ],
+      "transfer_probe": "How can an nvim configuration change leader keys or plugin entry points without moving the familiar motions and operators inside each command family?",
+      "why_chain": [
+        "base-slot-allocation",
+        "displacement-ledger",
+        "thumb-gateway-budget"
+      ],
+      "edges": {
+        "requires": [
+          "base-slot-allocation",
+          "displacement-ledger",
+          "thumb-gateway-budget"
+        ],
+        "derives_from": [
+          "base-slot-allocation",
+          "displacement-ledger",
+          "thumb-gateway-budget"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": {
+        "affordance": "some",
+        "kind": "structural",
+        "hook": "Place Totem and Ferris layers side by side and highlight semantic clusters that moved internally rather than merely changing their entry trigger."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "access-state-machines": {
+      "claim": "Momentary holds, OSM/OSL one-shots, toggles, and conditional activation encode different temporal intents: overlap, next-action scope, sustained mode, and state conjunction.",
+      "probe": "Given the temporal shape of a command sequence, how should its firmware access state be selected?",
+      "rubric": [
+        "Maps a momentary hold to actions that overlap the trigger",
+        "Maps OSM or OSL to exactly the next applicable action",
+        "Maps a toggle to a sustained run with an intentional exit",
+        "Maps conditional activation to a conjunction of already-active states"
+      ],
+      "transfer_probe": "Which nvim state patterns resemble a held modifier, an operator awaiting one motion, a sustained mode, and a mode produced by combining two conditions?",
+      "why_chain": [
+        "semantic-layer-topology",
+        "thumb-gateway-budget"
+      ],
+      "edges": {
+        "requires": [
+          "semantic-layer-topology",
+          "thumb-gateway-budget"
+        ],
+        "derives_from": [
+          "semantic-layer-topology",
+          "thumb-gateway-budget"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": true,
+      "viz": {
+        "affordance": "high",
+        "kind": "dynamic-process",
+        "hook": "Play the same key sequence through momentary, one-shot, toggle, and conditional state machines and reveal where each state starts and ends."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": "artifacts/zmk-ferris-keymap-design/access-state-machines.html"
+    },
+    "hold-tap-resolution": {
+      "claim": "ZMK `&mt` resolution must be tuned from measured overlap and early-modifier needs through an appropriate flavor, while toggle remains a separate persistent-state behavior rather than a hold-tap flavor.",
+      "probe": "How should tap-versus-hold resolution be selected for this keymap, and where does persistent activation fit?",
+      "rubric": [
+        "Distinguishes the `&mt` hold-tap behavior, its flavor, and a toggle behavior",
+        "Compares hold-preferred, balanced, tap-preferred, or custom variants against actual rolls and chord timing",
+        "Explains the tradeoff between early hold registration and false holds during typing",
+        "Tunes timing or flavor per position when finger behavior differs rather than imposing one global value"
+      ],
+      "transfer_probe": "How is choosing a tap-hold decision threshold like calibrating a printer parameter whose early response improves control but magnifies noise and overshoot?",
+      "why_chain": [
+        "workflow-action-inventory",
+        "access-state-machines"
+      ],
+      "edges": {
+        "requires": [
+          "workflow-action-inventory",
+          "access-state-machines"
+        ],
+        "derives_from": [
+          "workflow-action-inventory",
+          "access-state-machines"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": {
+        "affordance": "high",
+        "kind": "causal-parameter",
+        "hook": "Drag tapping-term and overlap timing across recorded rolls and watch each hold-tap flavor resolve the same sequence differently."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "homerow-mod-safety": {
+      "claim": "Without a sacrificial outer pinky column, any home-row-mod false hold corrupts a high-frequency letter, so HRMs should remain only after per-position timing, opposite-hand gating, and rollover tests bound that error.",
+      "probe": "What evidence and safeguards justify retaining home-row mods on the 34-key Ferris?",
+      "rubric": [
+        "Explains why the missing safe outer column raises the cost of false holds",
+        "Uses per-finger timing, prior-idle, quick-tap, or equivalent resolution evidence",
+        "Uses positional or opposite-hand gating where it matches the intended chord policy",
+        "Tests fast same-hand rolls, repeated letters, shortcuts, and nvim command sequences"
+      ],
+      "transfer_probe": "Which rapid nvim normal-mode sequences would expose a home-row letter that is being misclassified as a modifier?",
+      "why_chain": [
+        "ferris-loss-budget",
+        "ergonomic-metric-vector",
+        "hold-tap-resolution"
+      ],
+      "edges": {
+        "requires": [
+          "ferris-loss-budget",
+          "ergonomic-metric-vector",
+          "hold-tap-resolution"
+        ],
+        "derives_from": [
+          "ferris-loss-budget",
+          "ergonomic-metric-vector",
+          "hold-tap-resolution"
+        ],
+        "contrasts_with": [
+          "thumb-gateway-budget"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "combo-or-layer": {
+      "claim": "A combo is preferable for a single atomic action that is frequent and chordable on a low-conflict pair, whereas a layer-hold is preferable for a family or repeated burst.",
+      "probe": "How do you decide whether a displaced action should become a combo or remain behind a layer access gesture?",
+      "rubric": [
+        "Distinguishes a single atomic action from a reusable family of actions",
+        "Uses observed frequency and expected burst length",
+        "Checks physical chord comfort and conflict with natural rolls",
+        "Accounts for the cost of holding or re-entering a layer during repeated use"
+      ],
+      "transfer_probe": "Why might one nvim command deserve a direct chord while a composable family of motions belongs behind a shared mode or prefix?",
+      "why_chain": [
+        "expected-access-burden",
+        "semantic-layer-topology",
+        "thumb-gateway-budget"
+      ],
+      "edges": {
+        "requires": [
+          "ergonomic-metric-vector",
+          "expected-access-burden",
+          "thumb-gateway-budget",
+          "semantic-layer-topology"
+        ],
+        "derives_from": [
+          "expected-access-burden",
+          "thumb-gateway-budget",
+          "semantic-layer-topology"
+        ],
+        "contrasts_with": [
+          "tap-dance-compression"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "combo-interaction-safety": {
+      "claim": "A combo is safe only if fast-roll, matrix-rollover, active-modifier, and source hold-tap tests show that its timeout and release semantics neither fire accidentally nor corrupt modifiers.",
+      "probe": "What test matrix must a proposed Ferris combo pass before it can replace a physical key?",
+      "rubric": [
+        "Tests intended chords and adjacent fast rolls that must not trigger",
+        "Verifies simultaneous recognition on the physical matrix and target board",
+        "Tests combo source keys and outputs under HRMs, OSMs, held modifiers, and relevant layers",
+        "Adjusts timeout, prior-idle, layer filtering, or release policy in response to observed failures"
+      ],
+      "transfer_probe": "How is validating a combo like checking a printer's collision envelope under both intended moves and fast cornering paths?",
+      "why_chain": [
+        "hold-tap-resolution",
+        "homerow-mod-safety",
+        "combo-or-layer"
+      ],
+      "edges": {
+        "requires": [
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-or-layer"
+        ],
+        "derives_from": [
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-or-layer"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": {
+        "affordance": "high",
+        "kind": "causal-parameter",
+        "hook": "Replay real rolls while changing combo timeout, prior-idle, and release policy to expose the first accidental fire or missed chord."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "modifier-morph-compression": {
+      "claim": "`mod-morph` can reclaim a binding only when two outputs differ by active modifier state, making it unsuitable for unrelated contextual actions.",
+      "probe": "When is modifier morph a valid destination for an action displaced by the Ferris migration?",
+      "rubric": [
+        "Shows that output selection is determined by an active modifier mask",
+        "Defines whether selecting modifiers are preserved or consumed as required",
+        "Rejects pairs whose distinction depends on arbitrary context rather than modifier state",
+        "Tests the morph under OSMs, HRMs, and ordinary held modifiers"
+      ],
+      "transfer_probe": "Which pair of nvim or coding outputs could share a trigger because an existing modifier already expresses the intended distinction?",
+      "why_chain": [
+        "displacement-ledger",
+        "access-state-machines"
+      ],
+      "edges": {
+        "requires": [
+          "displacement-ledger",
+          "access-state-machines"
+        ],
+        "derives_from": [
+          "displacement-ledger",
+          "access-state-machines"
+        ],
+        "contrasts_with": [
+          "tap-dance-compression"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "conditional-layer-compression": {
+      "claim": "A conditional layer reuses existing layer states to expose a derived layer, so it can remove a dedicated trigger without moving the derived layer's semantic cluster.",
+      "probe": "How can an additional action family become reachable without spending another physical trigger?",
+      "rubric": [
+        "Identifies the prerequisite active layers and the resulting derived layer",
+        "Reuses existing access states instead of allocating another physical trigger",
+        "Preserves the relative positions of the derived action family",
+        "Checks that the condition is reachable deliberately and does not activate during common transitions"
+      ],
+      "transfer_probe": "How could a specialized nvim mode emerge only when two existing states coincide instead of receiving another permanent entry mapping?",
+      "why_chain": [
+        "thumb-gateway-budget",
+        "semantic-layer-topology",
+        "access-state-machines"
+      ],
+      "edges": {
+        "requires": [
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "access-state-machines"
+        ],
+        "derives_from": [
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "access-state-machines"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "tap-dance-compression": {
+      "claim": "`tap-dance` compresses actions distinguished by tap count, but its resolution delay makes it fit non-latency-critical related actions rather than simultaneous chords.",
+      "probe": "Which displaced actions are suitable for tap-dance, and which timing demands rule it out?",
+      "rubric": [
+        "Selects related actions naturally distinguished by repeated taps on one trigger",
+        "Accounts for the delay required to resolve tap count",
+        "Avoids latency-critical typing, modifiers, or actions that require immediate output",
+        "Distinguishes sequential tap-dance recognition from simultaneous combo recognition"
+      ],
+      "transfer_probe": "Which nvim command pair could tolerate single-tap versus double-tap resolution, and which operator would become unusable if its output waited?",
+      "why_chain": [
+        "displacement-ledger",
+        "access-state-machines",
+        "combo-or-layer"
+      ],
+      "edges": {
+        "requires": [
+          "displacement-ledger",
+          "access-state-machines",
+          "combo-or-layer"
+        ],
+        "derives_from": [
+          "displacement-ledger",
+          "access-state-machines",
+          "combo-or-layer"
+        ],
+        "contrasts_with": [
+          "combo-or-layer",
+          "modifier-morph-compression",
+          "dynamic-macro-placement"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": {
+        "affordance": "high",
+        "kind": "dynamic-process",
+        "hook": "Replay one-, two-, and three-tap sequences at different speeds and expose exactly when delayed resolution enters the workflow."
+      },
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "dynamic-macro-placement": {
+      "claim": "Dynamic macro record and playback controls belong on a stable rare-access layer because they amortize temporary repetition without consuming base slots or replacing durable scripted workflows.",
+      "probe": "Where should dynamic macro controls live in the Ferris map, and which tasks should they serve?",
+      "rubric": [
+        "Places record, stop, and playback controls in stable but low-cost rare access",
+        "Uses dynamic macros for temporary session-specific repetition",
+        "Keeps durable workflows in explicit ZMK macros, scripts, or nvim configuration",
+        "Prevents accidental recording or playback from contaminating ordinary typing"
+      ],
+      "transfer_probe": "When should a repeated editing sequence be captured temporarily at runtime instead of becoming a permanent Lua mapping?",
+      "why_chain": [
+        "representative-frequency",
+        "displacement-ledger",
+        "semantic-layer-topology"
+      ],
+      "edges": {
+        "requires": [
+          "representative-frequency",
+          "displacement-ledger",
+          "semantic-layer-topology"
+        ],
+        "derives_from": [
+          "representative-frequency",
+          "displacement-ledger",
+          "semantic-layer-topology"
+        ],
+        "contrasts_with": [
+          "tap-dance-compression"
+        ],
+        "analogous_to": []
+      },
+      "arbitrary": true,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "calibration-loop": {
+      "claim": "A candidate should be frozen for a defined adaptation window and tuned one variable at a time from logged misfires, corrections, workflow latency, and discomfort rather than first-day preference.",
+      "probe": "What process turns a plausible Ferris keymap into one that is evidence-based enough to keep?",
+      "rubric": [
+        "Defines representative coding, prose, nvim, shortcut, and symbol-entry trials with a baseline",
+        "Uses a fixed adaptation window long enough to separate novelty from persistent failure",
+        "Logs errors, corrections, timing, combo or hold-tap misfires, and discomfort",
+        "Changes one parameter or mapping at a time with versioned rollback"
+      ],
+      "transfer_probe": "How would you calibrate this keymap like a 3D printer, where changing acceleration, pressure advance, and temperature simultaneously would make the result uninterpretable?",
+      "why_chain": [
+        "workflow-action-inventory",
+        "expected-access-burden",
+        "base-slot-allocation",
+        "thumb-gateway-budget",
+        "semantic-layer-topology",
+        "hold-tap-resolution",
+        "homerow-mod-safety",
+        "combo-interaction-safety",
+        "modifier-morph-compression",
+        "conditional-layer-compression",
+        "tap-dance-compression",
+        "dynamic-macro-placement"
+      ],
+      "edges": {
+        "requires": [
+          "workflow-action-inventory",
+          "expected-access-burden",
+          "base-slot-allocation",
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-interaction-safety",
+          "modifier-morph-compression",
+          "conditional-layer-compression",
+          "tap-dance-compression",
+          "dynamic-macro-placement"
+        ],
+        "derives_from": [
+          "workflow-action-inventory",
+          "expected-access-burden",
+          "base-slot-allocation",
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-interaction-safety",
+          "modifier-morph-compression",
+          "conditional-layer-compression",
+          "tap-dance-compression",
+          "dynamic-macro-placement"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "ferris-keymap-capstone": {
+      "claim": "The capstone is a buildable Ferris `.keymap` whose 34-position layers, combos, and behaviors resolve every displaced Totem action and encode the measured rationale in comments and tunable parameters.",
+      "probe": "Produce the migration artifact and demonstrate that it is ready for a sustained real-work trial.",
+      "rubric": [
+        "Targets the correct Ferris shield or board, uses valid ZMK devicetree syntax, supplies the correct binding count and order for every layer, and passes a build",
+        "Defines justified base, navigation, symbol, number, function, and four-thumb assignments while resolving every displacement-ledger entry",
+        "Uses or explicitly rejects HRMs, combos, OSM/OSL, toggles, mod-morph, conditional layers, tap-dance, and dynamic macros according to measured tradeoffs",
+        "Includes documented timing parameters, migration rationale, a representative validation suite, an adaptation window, and a versioned rollback point"
+      ],
+      "transfer_probe": "How would the artifact and its ledger guide a later migration to a 32- or 36-key board without restarting from layout folklore?",
+      "why_chain": [
+        "ferris-loss-budget",
+        "workflow-action-inventory",
+        "representative-frequency",
+        "ergonomic-metric-vector",
+        "expected-access-burden",
+        "base-slot-allocation",
+        "displacement-ledger",
+        "thumb-gateway-budget",
+        "semantic-layer-topology",
+        "access-state-machines",
+        "hold-tap-resolution",
+        "homerow-mod-safety",
+        "combo-or-layer",
+        "combo-interaction-safety",
+        "modifier-morph-compression",
+        "conditional-layer-compression",
+        "tap-dance-compression",
+        "dynamic-macro-placement",
+        "calibration-loop"
+      ],
+      "edges": {
+        "requires": [
+          "ferris-loss-budget",
+          "workflow-action-inventory",
+          "representative-frequency",
+          "ergonomic-metric-vector",
+          "expected-access-burden",
+          "base-slot-allocation",
+          "displacement-ledger",
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "access-state-machines",
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-or-layer",
+          "combo-interaction-safety",
+          "modifier-morph-compression",
+          "conditional-layer-compression",
+          "tap-dance-compression",
+          "dynamic-macro-placement",
+          "calibration-loop"
+        ],
+        "derives_from": [
+          "ferris-loss-budget",
+          "workflow-action-inventory",
+          "representative-frequency",
+          "ergonomic-metric-vector",
+          "expected-access-burden",
+          "base-slot-allocation",
+          "displacement-ledger",
+          "thumb-gateway-budget",
+          "semantic-layer-topology",
+          "access-state-machines",
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "combo-or-layer",
+          "combo-interaction-safety",
+          "modifier-morph-compression",
+          "conditional-layer-compression",
+          "tap-dance-compression",
+          "dynamic-macro-placement",
+          "calibration-loop"
+        ],
+        "contrasts_with": [],
+        "analogous_to": []
+      },
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "state": "new",
+      "artifact": null
+    },
+    "capstone": {
+      "claim": "You can USE Ferris 34-key migration from Totem 38 — advanced, evidence-driven keymap design in your own work, not just explain it.",
+      "probe": "Build the thing. In your real repo, your real notes, your real argument — produce something that only works if you actually understand Ferris 34-key migration from Totem 38 — advanced, evidence-driven keymap design. Your stated goal: Optimize the user's current 38-key Totem keymap for a 34-key Ferris, deliberately rehome the four lost positions, redesign layers and combos around the smaller geometry, and use ergonomic evidence so future edits are principled enough to commit to and live with.. Ship it, then explain which concept made which decision.",
+      "rubric": [
+        "the artifact exists and works (or the argument stands on its own)",
+        "names at least two concepts from this topic that DECIDED something in it",
+        "identifies where the model broke down or needed more than the topic gave"
+      ],
+      "transfer_probe": null,
+      "why_chain": [],
+      "arbitrary": false,
+      "threshold": false,
+      "viz": null,
+      "capstone": true,
+      "edges": {
+        "requires": [
+          "access-state-machines",
+          "base-slot-allocation",
+          "calibration-loop",
+          "combo-interaction-safety",
+          "combo-or-layer",
+          "conditional-layer-compression",
+          "displacement-ledger",
+          "dynamic-macro-placement",
+          "ergonomic-metric-vector",
+          "expected-access-burden",
+          "ferris-keymap-capstone",
+          "ferris-loss-budget",
+          "hold-tap-resolution",
+          "homerow-mod-safety",
+          "modifier-morph-compression",
+          "representative-frequency",
+          "semantic-layer-topology",
+          "tap-dance-compression",
+          "thumb-gateway-budget",
+          "workflow-action-inventory"
+        ]
+      },
+      "state": "new",
+      "fsrs": {
+        "s": null,
+        "d": null,
+        "due": null,
+        "last": null,
+        "reps": 0,
+        "lapses": 0
+      },
+      "artifact": null
+    }
+  },
+  "schema": 1,
+  "created": "2026-07-19"
+}

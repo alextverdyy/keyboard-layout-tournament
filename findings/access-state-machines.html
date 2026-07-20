@@ -1,0 +1,493 @@
+<!doctype html>
+<!--
+node:        access-state-machines
+topic:       zmk-ferris-keymap-design
+generated:   2026-07-19
+interests:   nvim, 3d-printers, coding
+scaffold:    comfortable
+contract:    engram/skills/_shared/explorable-contract.md (v2)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Access state machines: momentary, one-shot, toggle, conditional</title>
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1a1a1a; --muted:#666; --line:#e5e5e0;
+  --accent:#2a6f97; --accent-soft:#e8f1f7;
+  --def:#cfd8dc; --sym:#c8e6c9; --nav:#bbdefb; --sys:#ffe0b2; --hold:#f8bbd0;
+  --ev-down:#2a6f97; --ev-up:#888; --tap:#3b8a4e;
+  --warn:#c08a1e; --bad:#b54a4a;
+}
+:root[data-theme="dark"]{
+  --bg:#161616; --fg:#e8e8e6; --muted:#9a9a96; --line:#2a2a2a;
+  --accent:#7fb6d4; --accent-soft:#1d2e3a;
+  --def:#37474f; --sym:#2e4a32; --nav:#2a3d52; --sys:#4a3a1f; --hold:#4a2a36;
+  --ev-down:#7fb6d4; --ev-up:#666; --tap:#7fc88d;
+  --warn:#e0bf6b; --bad:#e07b7b;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);
+     font:14px/1.5 -apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+     max-width:980px;margin-inline:auto}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+h2{font-size:15px;font-weight:600;margin:18px 0 6px}
+h3{font-size:13px;font-weight:600;margin:12px 0 4px;color:var(--muted)}
+p{margin:0 0 10px}
+.muted{color:var(--muted);font-size:12px}
+code{background:var(--line);padding:1px 5px;border-radius:3px;font-size:12px}
+.kbd{font-family:ui-monospace,SF Mono,Menlo,monospace;font-size:11px;
+     padding:1px 6px;border:1px solid var(--line);border-radius:3px;
+     background:var(--bg);color:var(--fg)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+button{font:inherit;background:var(--accent);color:#fff;border:0;
+       border-radius:4px;padding:6px 12px;cursor:pointer;margin-right:6px}
+button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.gate{background:var(--accent-soft);border:1px solid var(--accent);
+      border-radius:6px;padding:14px;margin:14px 0}
+.gate h2{margin-top:0}
+.locked{filter:blur(4px);pointer-events:none;user-select:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.col{border:1px solid var(--line);border-radius:6px;padding:10px}
+.col h3{margin-top:0}
+.timeline{position:relative;height:80px;background:var(--bg);
+          border:1px solid var(--line);border-radius:3px;margin:8px 0}
+.timeline .layer-row{position:absolute;left:0;right:0;height:14px}
+.timeline .layer-row .lbl{position:absolute;left:-78px;width:74px;
+                          text-align:right;font-size:10px;color:var(--muted)}
+.timeline .seg{position:absolute;top:0;bottom:0;background:var(--def);
+               border-radius:1px}
+.timeline .seg.sym{background:var(--sym)}
+.timeline .seg.nav{background:var(--nav)}
+.timeline .seg.sys{background:var(--sys)}
+.timeline .seg.held{background:var(--hold)}
+.timeline .ev{position:absolute;top:0;bottom:0;width:1px;background:var(--ev-down)}
+.timeline .ev.up{background:var(--ev-up)}
+.events{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace;
+        min-height:1.4em;margin-top:4px}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);
+      padding:8px 12px;margin:8px 0;border-radius:0 4px 4px 0;font-size:13px}
+.warn{color:var(--warn)}
+.bad{color:var(--bad)}
+.retrieval{background:var(--accent-soft);border-left:3px solid var(--accent);
+           padding:12px 14px;margin:14px 0;border-radius:0 4px 4px 0}
+.retrieval .answer{display:none;margin-top:8px;padding:8px;
+                   background:var(--bg);border-radius:3px;font-size:13px}
+.retrieval.revealed .answer{display:block}
+.controls{display:flex;gap:6px;align-items:center;margin:10px 0}
+.speed{margin-left:auto;font-size:12px;color:var(--muted)}
+legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;
+       color:var(--muted);margin:4px 0}
+legend .sw{display:inline-block;width:14px;height:10px;
+           vertical-align:middle;margin-right:4px;border-radius:2px}
+</style>
+</head>
+<body>
+
+<h1>Access state machines</h1>
+<p class="muted">access-state-machines · zmk-ferris-keymap-design</p>
+
+<p>Four firmware behaviors that <em>look</em> similar (all triggered by a keypress) but encode four different <em>temporal intents</em>: overlap, next-action scope, sustained run, and state conjunction. Same input sequence, four very different outcomes.</p>
+
+<hr>
+
+<!-- ============ INPUT SEQUENCE ============ -->
+<h2>Input sequence</h2>
+<p>You're going to type this same six-event sequence through four state machines:</p>
+<pre style="background:var(--line);padding:8px;border-radius:3px;font-size:12px"><code>1. Press  Magic-Sym   (tap your magic-sym thumb)
+2. Press  J          (a base-layer letter)
+3. Release Magic-Sym
+4. Press  Magic-Num  (tap smart-num)
+5. Press  N4         (a num-layer digit)
+6. Release Magic-Num</code></pre>
+
+<p class="muted">The interesting question: what comes out? Different state machines answer differently.</p>
+
+<!-- ============ CLAUSE 1: PREDICTION GATE ============ -->
+<div class="gate" id="gate">
+  <h2>Predict before you animate</h2>
+  <p>For a <em>one-shot layer</em> (OSL) bound to Magic-Sym: what does keypress #2 emit — the sym-layer character, or the base-layer character?</p>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button class="secondary" data-pick="sym">The sym-layer character</button>
+    <button class="secondary" data-pick="base">The base-layer character (J)</button>
+    <button class="secondary" data-pick="neither">Neither — it cancels</button>
+  </div>
+  <p id="gate-status" class="muted" style="margin:6px 0 0"></p>
+</div>
+
+<!-- ============ CONTROLS ============ -->
+<div id="anim-wrap" class="locked">
+<div class="controls">
+  <button id="play">▶ Play</button>
+  <button id="step" class="secondary">Step ▶|</button>
+  <button id="reset" class="secondary">⟲ Reset</button>
+  <span class="speed">speed
+    <input type="range" id="speed" min="200" max="1500" value="700" style="vertical-align:middle">
+  </span>
+</div>
+
+<legend>
+  <span><span class="sw" style="background:var(--def)"></span>base</span>
+  <span><span class="sw" style="background:var(--sym)"></span>sym</span>
+  <span><span class="sw" style="background:var(--nav)"></span>nav (used by Magic-Num)</span>
+  <span><span class="sw" style="background:var(--sys)"></span>sys</span>
+  <span><span class="sw" style="background:var(--hold)"></span>physical key still held</span>
+</legend>
+
+<!-- ============ CLAUSE 2: ANIMATED STATE-MACHINE TRACES ============ -->
+<div class="cols">
+  <div class="col">
+    <h3>1. Momentary hold (MO)</h3>
+    <p class="muted">The layer is active <em>only</em> while the key is physically held. The classic hold-tap where hold=layer.</p>
+    <div class="timeline" id="t-mo"></div>
+    <div class="events" id="e-mo"></div>
+  </div>
+  <div class="col">
+    <h3>2. One-shot layer (OSL)</h3>
+    <p class="muted">A tap activates the layer for <em>exactly the next keypress</em>. Like nvim's <code>&lt;Cmd&gt;</code>-prefix or the <code>o</code> motion "wait one normal-mode key".</p>
+    <div class="timeline" id="t-osl"></div>
+    <div class="events" id="e-osl"></div>
+  </div>
+  <div class="col">
+    <h3>3. Toggle (TOG)</h3>
+    <p class="muted">Each tap flips the layer on/off. Stays active until the next tap. Like Caps Lock, but for any layer.</p>
+    <div class="timeline" id="t-tog"></div>
+    <div class="events" id="e-tog"></div>
+  </div>
+  <div class="col">
+    <h3>4. Conditional (FN + NUM → SYS)</h3>
+    <p class="muted">The layer activates only when <em>other</em> states are already active — conjunction, not addition. Your zyraft uses this for SYS.</p>
+    <div class="timeline" id="t-cond"></div>
+    <div class="events" id="e-cond"></div>
+  </div>
+</div>
+
+<div class="note" id="note-mo">
+  <strong>Watch the sym row.</strong> Sym is active only between events 1 and 3 (physical hold). Event 2 reads from sym because we're inside the hold. Event 4 (Magic-Num) and 5 (N4) — those are happening <em>after</em> Magic-Sym is released, so sym is gone. If Magic-Num is also momentary, num is only active during 4–6, and N4 reads correctly.
+</div>
+<div class="note" id="note-osl">
+  <strong>Notice event 2 still reads from sym</strong> even though the layer key was already released — because OSL gives you <em>one</em> keypress of grace. That's the nvim-like pattern: <code>'&lt;leader&gt;a'</code> enters a temporary mode for exactly one command. Your <code>smart_num</code> uses this with a tap-dance to differentiate single-tap (num-word, stays active) from double-tap (sticky num-layer, next-key scope).
+</div>
+<div class="note" id="note-tog">
+  <strong>The toggle on Magic-Sym persists across Magic-Num.</strong> After tap 1, sym is <em>on for the whole rest of the session</em>. So event 4's Magic-Num doesn't fire its hold behavior — instead it emits sym's Magic-Num binding. That's the failure mode: a stuck layer silently hijacks everything until you remember to tap it off.
+</div>
+<div class="note" id="note-cond">
+  <strong>The SYS layer only materializes when both FN and NUM are active.</strong> So <em>tapping</em> Magic-Num alone won't summon SYS — you have to physically <em>hold</em> both FN and NUM, which is rare in practice. That's why conditional layers are great for "rare conjunctive actions" (bootloader, sys_reset, BT selection) and terrible for everyday layers. The trigger is the conjunction itself.
+</div>
+
+<hr>
+
+<h2>Self-explanation</h2>
+<div class="retrieval" id="se">
+  <p><strong>Your zyraft uses <code>magic_sym</code> as a sticky-or-hold layer on RT3+RT4 (because the 34-key port doesn't have a dedicated thumb for sym).</strong> Looking at the four traces above: which mode would fire if Magic-Sym were a one-shot layer and you typed <code>J</code> after tapping it? Would that be what you wanted?</p>
+  <textarea id="se-text" rows="3" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);resize:vertical"></textarea>
+  <button id="se-reveal" style="margin-top:8px">Reveal a frame</button>
+  <div class="answer">OSL gives you the sym-binding for J (whatever you put there — in your case probably a symbol), and then the layer turns off. For a single character from sym that's exactly right. But if you wanted two consecutive sym chars, OSL would force you to re-tap between them. Your current <code>magic_sym</code> (hold-or-sl) is a different choice: hold for a burst, sticky for one. Pick the one that matches the burst pattern you actually have. There's no universally better mode.</div>
+</div>
+
+</div><!-- /locked -->
+
+<hr>
+
+<!-- ============ CLAUSE 3: RETRIEVAL ============ -->
+<h2>Retrieval — write, don't read</h2>
+
+<div class="retrieval" id="r1">
+  <p><strong>Q1.</strong> A modifier is held for several consecutive keypresses. Which mode — momentary hold, OSL, toggle, conditional — best matches that intent, and which would fail silently?</p>
+  <button data-reveal="r1">Reveal a model answer</button>
+  <div class="answer">Momentary hold. The whole point of a held modifier is "active while I'm holding it." OSL would apply to one keypress then turn off — wrong. Toggle would force a tap to turn it back off later — wrong. Conditional only works in conjunction with another active layer — wrong here. Hold is the only mode that fits "active for a stretch of overlapping keypresses."</div>
+</div>
+
+<div class="retrieval" id="r2">
+  <p><strong>Q2.</strong> Your <code>smart_num</code> uses a tap-dance to differentiate single-tap (num-word) from double-tap (sticky num-layer). Why not just use a toggle?</p>
+  <button data-reveal="r2">Reveal a model answer</button>
+  <div class="answer">A toggle stays on until the next tap — that creates the "forgot it's on" failure (see trace 3 above). The tap-dance gives you num-word for a burst of digits (auto-released after typing), and an explicit sticky layer for one-shot use. Both end automatically. The cost is the tap-dance resolution delay, which is acceptable for non-typing-tempo actions like number entry but would be wrong for fast letter sequences. That's the trade the node's claim names.</div>
+</div>
+
+<p class="muted">When you're back with the tutor: report what you wrote in Q1 and Q2. Those become receipts.</p>
+
+<hr>
+
+<!-- ============ CLAUSE 6: BLANK-PAGE ENDING ============ -->
+<h2>Close this tab. Then reconstruct.</h2>
+<p>Without looking back: name the four access state machines, the temporal intent each one encodes, and one ZMK behavior in your zyraft that uses each. (Then reopen and check.)</p>
+
+<script>
+// ---- TIMELINE RENDERER ----
+// Each scenario is a list of {t: 0..1, mark: 'down'|'up', who: 'sym'|'num'|'key2'|'key5', label: 'human'}
+// Layer state at any t is derived from a state machine.
+
+const DURATION = 1.0; // total normalized timeline 0..1
+const SCENARIO = [
+  {t:0.05, who:'sym', mark:'down', label:'Magic-Sym ↓'},
+  {t:0.20, who:'key2', mark:'down', label:'J ↓'},
+  {t:0.27, who:'key2', mark:'up',   label:'J ↑'},
+  {t:0.35, who:'sym', mark:'up',   label:'Magic-Sym ↑'},
+  {t:0.50, who:'num', mark:'down', label:'Magic-Num ↓'},
+  {t:0.65, who:'key5', mark:'down', label:'N4 ↓'},
+  {t:0.72, who:'key5', mark:'up',   label:'N4 ↑'},
+  {t:0.85, who:'num', mark:'up',   label:'Magic-Num ↑'},
+];
+
+// State machines. Each returns a timeline of layer "color segments" + an
+// array of {at, kind:'emit'|'info', text} describing what action was emitted.
+
+function smMomentaryHold() {
+  const segs = [];
+  const emits = [];
+  let curLayer = 'def';
+  let symDown = false, numDown = false;
+  let symActive = false, numActive = false;
+  SCENARIO.forEach(ev => {
+    if (ev.who === 'sym') { symDown = (ev.mark==='down'); symActive = symDown; }
+    if (ev.who === 'num') { numDown = (ev.mark==='down'); numActive = numDown; }
+    if (ev.who === 'key2' && ev.mark === 'down') {
+      emits.push({at: ev.t, kind:'emit', text: symActive ? 'EMIT: sym-layer binding for J' : 'EMIT: J'});
+    }
+    if (ev.who === 'key5' && ev.mark === 'down') {
+      emits.push({at: ev.t, kind:'emit', text: numActive ? 'EMIT: N4 (num-layer 4)' : 'EMIT: ? (num not active!)'});
+    }
+    // recompute curLayer (sym takes precedence in our scenario)
+    curLayer = symActive ? 'sym' : (numActive ? 'nav' : 'def');
+  });
+  // Build segments: from t=0 to 0.05 def, 0.05..0.35 sym (held), 0.35..0.50 def, 0.50..0.85 nav, 0.85..1.0 def
+  segs.push({from:0.05, to:0.35, layer:'sym'});
+  segs.push({from:0.50, to:0.85, layer:'nav'});
+  return {segs, emits};
+}
+
+function smOSL() {
+  // Tap on sym (down+up within window) → sym active for NEXT keypress only.
+  const segs = [];
+  const emits = [];
+  let symPending = false;
+  let numPending = false;
+  let symDownAt = null, numDownAt = null;
+  SCENARIO.forEach(ev => {
+    if (ev.who === 'sym') {
+      if (ev.mark === 'down') symDownAt = ev.t;
+      if (ev.mark === 'up') {
+        // Was it a "tap" (released within 200ms normalized = 0.2)?
+        if (symDownAt !== null && (ev.t - symDownAt) < 0.20) symPending = true;
+      }
+    }
+    if (ev.who === 'num') {
+      if (ev.mark === 'down') numDownAt = ev.t;
+      if (ev.mark === 'up') {
+        if (numDownAt !== null && (ev.t - numDownAt) < 0.20) numPending = true;
+      }
+    }
+    if (ev.who === 'key2' && ev.mark === 'down') {
+      if (symPending) {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: sym-layer binding for J (OSL)'});
+        symPending = false;
+      } else {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: J'});
+      }
+    }
+    if (ev.who === 'key5' && ev.mark === 'down') {
+      if (numPending) {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: N4 (OSL)'});
+        numPending = false;
+      } else {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: ?'});
+      }
+    }
+  });
+  // OSL doesn't visibly "hold" the layer; show a brief flash instead.
+  segs.push({from:0.05, to:0.10, layer:'sym'}); // tap registered
+  segs.push({from:0.20, to:0.27, layer:'sym'}); // applied to next key
+  segs.push({from:0.50, to:0.55, layer:'nav'});
+  segs.push({from:0.65, to:0.72, layer:'nav'});
+  return {segs, emits};
+}
+
+function smToggle() {
+  // Each tap toggles. Once on, it stays.
+  const segs = [];
+  const emits = [];
+  let symOn = false, numOn = false;
+  let symAt = null, numAt = null;
+  // First "tap" detection
+  SCENARIO.forEach(ev => {
+    if (ev.who === 'sym' && ev.mark === 'down') symAt = ev.t;
+    if (ev.who === 'sym' && ev.mark === 'up' && symAt !== null) {
+      if ((ev.t - symAt) < 0.20) { symOn = !symOn; }
+      symAt = null;
+    }
+    if (ev.who === 'num' && ev.mark === 'down') numAt = ev.t;
+    if (ev.who === 'num' && ev.mark === 'up' && numAt !== null) {
+      if ((ev.t - numAt) < 0.20) { numOn = !numOn; }
+      numAt = null;
+    }
+    if (ev.who === 'key2' && ev.mark === 'down') {
+      if (symOn) {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: sym-binding for J (toggle hijack)'});
+      } else {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: J'});
+      }
+    }
+    if (ev.who === 'key5' && ev.mark === 'down') {
+      if (symOn) {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: sym-binding (because sym is toggled on!)'});
+      } else if (numOn) {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: N4'});
+      } else {
+        emits.push({at: ev.t, kind:'emit', text:'EMIT: ?'});
+      }
+    }
+  });
+  // Show sym on from first tap onward (toggle stays)
+  segs.push({from:0.05, to:1.0, layer:'sym'});
+  // num tap was overridden because sym was on
+  return {segs, emits};
+}
+
+function smConditional() {
+  // FN + NUM (both held) → SYS. Here we map "num held" as one of the
+  // conjuncts. Need FN held too — but our input only has Magic-Num tap.
+  // Result: conditional never fires in this sequence → emit nothing weird.
+  const segs = [];
+  const emits = [];
+  let fnHeld = false, numHeld = false;
+  let sysActive = false;
+  SCENARIO.forEach(ev => {
+    if (ev.who === 'num') numHeld = (ev.mark === 'down');
+    // FN never pressed in this scenario
+    sysActive = fnHeld && numHeld;
+    if (ev.who === 'key2' && ev.mark === 'down') {
+      emits.push({at: ev.t, kind:'emit', text: 'EMIT: J (sym OSL active)'});
+    }
+    if (ev.who === 'key5' && ev.mark === 'down') {
+      if (sysActive) emits.push({at: ev.t, kind:'emit', text:'EMIT: sys-binding for N4'});
+      else emits.push({at: ev.t, kind:'emit', text:'EMIT: N4'});
+    }
+  });
+  // Show num held briefly
+  segs.push({from:0.50, to:0.85, layer:'nav'});
+  return {segs, emits};
+}
+
+const SCENARIOS = {
+  mo:   {name:'mo',   trace: smMomentaryHold()},
+  osl:  {name:'osl',  trace: smOSL()},
+  tog:  {name:'tog',  trace: smToggle()},
+  cond: {name:'cond', trace: smConditional()},
+};
+
+function renderTimeline(el, scenario) {
+  el.innerHTML = '';
+  // Event marks
+  SCENARIO.forEach(ev => {
+    const line = document.createElement('div');
+    line.className = 'ev' + (ev.mark === 'up' ? ' up' : '');
+    line.style.left = (ev.t * 100) + '%';
+    line.title = ev.label;
+    el.appendChild(line);
+  });
+  // Layer segments (single row at the bottom)
+  const row = document.createElement('div');
+  row.className = 'layer-row';
+  row.style.bottom = '4px';
+  row.style.height = '10px';
+  row.style.left = '80px';
+  scenario.trace.segs.forEach(s => {
+    const seg = document.createElement('div');
+    seg.className = 'seg ' + s.layer;
+    seg.style.left = (s.from * 100) + '%';
+    seg.style.width = ((s.to - s.from) * 100) + '%';
+    row.appendChild(seg);
+  });
+  el.appendChild(row);
+}
+
+function renderEmits(el, scenario, progress) {
+  // Show emits up to current progress
+  const visible = scenario.trace.emits.filter(e => e.at <= progress + 0.01);
+  el.innerHTML = visible.map(e => `<div>[t=${e.at.toFixed(2)}] ${e.text}</div>`).join('');
+}
+
+// ---- PREDICTION GATE ----
+const gateStatus = document.getElementById('gate-status');
+document.querySelectorAll('#gate-options button').forEach(b => {
+  b.addEventListener('click', () => {
+    gateStatus.textContent = `Committed: ${b.textContent}. Animation unlocked.`;
+    document.getElementById('anim-wrap').classList.remove('locked');
+    b.style.background = 'var(--accent)';
+    b.style.color = '#fff';
+    document.querySelectorAll('#gate-options button').forEach(o => {
+      if (o !== b) { o.disabled = true; o.style.opacity = .4; }
+    });
+    document.getElementById('anim-wrap').scrollIntoView({behavior:'smooth', block:'start'});
+    initAnimation();
+  });
+});
+
+// ---- ANIMATION ----
+let timer = null;
+let progress = 0;
+function initAnimation() {
+  ['mo','osl','tog','cond'].forEach(k => {
+    const tl = document.getElementById('t-' + k);
+    const em = document.getElementById('e-' + k);
+    renderTimeline(tl, SCENARIOS[k]);
+    renderEmits(em, SCENARIOS[k], 0);
+  });
+}
+function step(p) {
+  progress = p;
+  ['mo','osl','tog','cond'].forEach(k => {
+    const em = document.getElementById('e-' + k);
+    renderEmits(em, SCENARIOS[k], p);
+    // Move event-mark highlight to current
+  });
+}
+function play() {
+  if (timer) return;
+  const dur = +document.getElementById('speed').value;
+  const start = performance.now() - progress * dur;
+  function tick(now) {
+    progress = Math.min(1, (now - start) / dur);
+    step(progress);
+    if (progress < 1) timer = requestAnimationFrame(tick);
+    else timer = null;
+  }
+  timer = requestAnimationFrame(tick);
+}
+function reset() {
+  if (timer) { cancelAnimationFrame(timer); timer = null; }
+  progress = 0;
+  step(0);
+}
+document.getElementById('play').addEventListener('click', play);
+document.getElementById('step').addEventListener('click', () => {
+  if (timer) { cancelAnimationFrame(timer); timer = null; }
+  step(Math.min(1, progress + 0.10));
+});
+document.getElementById('reset').addEventListener('click', reset);
+
+// ---- REVEAL HANDLERS ----
+document.querySelectorAll('[data-reveal]').forEach(b => {
+  b.addEventListener('click', () => {
+    const r = document.getElementById(b.dataset.reveal);
+    r.classList.toggle('revealed');
+    b.textContent = r.classList.contains('revealed') ? 'Hide' : 'Reveal a model answer';
+  });
+});
+document.getElementById('se-reveal').addEventListener('click', e => {
+  document.getElementById('se').classList.toggle('revealed');
+  e.target.textContent = document.getElementById('se').classList.contains('revealed') ? 'Hide' : 'Reveal a frame';
+});
+
+// ---- THEME ----
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light';
+}
+applyTheme();
+mq.addEventListener('change', applyTheme);
+</script>
+</body>
+</html>

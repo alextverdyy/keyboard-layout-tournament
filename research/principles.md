@@ -88,6 +88,48 @@ here.
   user already relies on — not simply assigned by finger-strength ranking
   in isolation.
 
+## Smart-shift chords (sticky-prefix as a layer alternative)
+
+> Extracted from the `zyraft` prototype-chord-v1 work
+> (see `findings/prototype-chord-v1.md` for the full rationale).
+
+- **A mod-morph with `mods = <(MOD_LSFT|MOD_RSFT)>` paired with a sticky
+  shift (`&sk LSHFT`) on a thumb gives you "tap thumb 1, then tap thumb 2
+  → second action" for free, with zero holding and zero combo timing.**
+  The mod-morph's `mods` field checks the active modifier mask, not the
+  source; a sticky shift from any thumb or HRM shift from any home-row key
+  fires the same second binding.
+- **This pattern replaces many "high-frequency action via combo" use cases.**
+  Tab via the chord (tap `smart_shift`, tap `rh0_smart`) replaces the
+  classic `LT3 LT2` → Esc + analog combos. Esc via the same chord to
+  `rh1_smart` replaces similar combos. The 2-cell `hold_tap` is unnecessary
+  for the action — the chord itself is the gesture.
+- **The chord works regardless of which shift source produced the
+  pending shift.** Sticky shift from `&sk LSHFT`, held shift from
+  `&hml LCTRL A`-style HRMs, auto-shift, and external shift all work.
+  This is a feature, not a bug, because it means an accidental HRM hold
+  during a Tab-press still produces Tab rather than failing silently.
+- **Cost of the chord: you give up alpha-repeat and caps-word features of
+  the original `magic_shift`.** Alpha-repeat is recoverable via explicit
+  `&key_repeat` binding elsewhere; caps-word needs a separate
+  trigger (e.g. double-tap of `smart_shift` or a combo). If a candidate
+  drops these, the migration story should call that out, not hide it.
+
+## Layer access — sticks, holds, and 3-thumb chords
+
+> Also from `zyraft` prototype-chord-v1.
+
+- **Sticky-layer access via cross-thumb combo** (e.g. `LH0 + RH0` → `&sl NUM`)
+  is a low-fatigue alternative to "hold outer thumb to access NUM" for
+  short bursts of number entry. The user taps the combo, the layer is
+  sticky for the next keypress (or until the timeout), and auto-releases.
+  No sustained hold = no fatigue.
+- **3-thumb hold as a rare-layer gate** is a usable pattern for
+  genuinely rare layers (SYS, BOOT, recovery). All three left-side thumbs
+  held simultaneously is hard to fire accidentally but ergonomically
+  possible. It is also a visually obvious signal in the OLED / prospector
+  screen that something "system-y" is happening.
+
 ## Programming-specific
 
 - **Punctuation frequency is language-dependent.** `{}` and `;` matter far

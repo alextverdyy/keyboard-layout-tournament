@@ -1,0 +1,552 @@
+<!doctype html>
+<!--
+node:        (prototype preview for zyraft-keymap-design)
+topic:       zmk-ferris-keymap-design
+generated:   2026-07-19
+purpose:     Side-by-side preview of current zyraft.keymap vs proposed prototype.
+             All decisions finalized — ready to write the actual keymap file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zyraft · prototype preview (FINAL)</title>
+<style>
+:root{
+  --bg:#1a1c20; --panel:#22262d; --fg:#e8e8e6; --muted:#8a8e96; --line:#2c313a;
+  --accent:#7fb6d4; --accent-soft:#1d2e3a;
+  --changed:#e0bf6b; --changed-soft:#3a3320;
+  --new:#7fc88d; --new-soft:#1f3325;
+  --removed:#e07b7b; --removed-soft:#3a2025;
+  --hand-L:#3b4a5a; --hand-R:#5a4a3b;
+  --thumb:#3a2a4a;
+}
+:root[data-theme="light"]{
+  --bg:#fafaf7; --panel:#ffffff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e0;
+  --accent:#2a6f97; --accent-soft:#e8f1f7;
+  --changed:#c08a1e; --changed-soft:#fdf3da;
+  --new:#3b8a4e; --new-soft:#e3f4e7;
+  --removed:#b54a4a; --removed-soft:#fae0e0;
+  --hand-L:#dde7f0; --hand-R:#f0e7dd;
+  --thumb:#ece0f0;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);
+     font:14px/1.5 -apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+h1{font-size:18px;font-weight:600;margin:0}
+h2{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--muted)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.controls button,.controls select{font:inherit;background:var(--panel);color:var(--fg);
+        border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+.controls button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls button:disabled{opacity:.5;cursor:not-allowed}
+.legend{display:flex;gap:14px;margin:8px 0 16px;font-size:12px;flex-wrap:wrap}
+.legend .sw{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:4px;border-radius:2px;border:1px solid var(--line)}
+.main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:1100px){.main{grid-template-columns:1fr}}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.pane h2{margin-top:0}
+.pane-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#current-hand, #prototype-hand{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hand{flex:1;min-width:280px;max-width:340px;background:var(--hand-L);border-radius:6px;padding:10px;border:1px solid var(--line)}
+.hand.r{background:var(--hand-R)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}
+.row.thumb{grid-template-columns:repeat(2,1fr);margin-top:8px;width:60%;margin-left:auto;margin-right:auto}
+.key{background:var(--bg);border:1px solid var(--line);border-radius:4px;
+     padding:6px 4px;text-align:center;font-size:11px;line-height:1.2;
+     min-height:50px;display:flex;flex-direction:column;justify-content:center;
+     position:relative;cursor:default}
+.key .pos{font-size:9px;color:var(--muted);font-family:ui-monospace,monospace}
+.key .label{font-size:12px;font-weight:500;margin-top:2px;word-break:break-word}
+.key.thumb{background:var(--thumb);min-height:48px}
+.key.changed{background:var(--changed-soft);border-color:var(--changed)}
+.key.changed .label{color:var(--changed)}
+.key.new{background:var(--new-soft);border-color:var(--new)}
+.key.new .label{color:var(--new)}
+.key.removed{background:var(--removed-soft);border-color:var(--removed);text-decoration:line-through}
+.key.removed .label{color:var(--removed)}
+.section{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.section h2{margin-top:0}
+.open-q{background:var(--accent-soft);border-left:3px solid var(--accent);
+        padding:10px 14px;margin:8px 0;border-radius:0 4px 4px 0;font-size:13px}
+.open-q .label{font-weight:600;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.combo-list{font-family:ui-monospace,monospace;font-size:11px;background:var(--bg);
+            border:1px solid var(--line);border-radius:4px;padding:10px;margin:6px 0;
+            line-height:1.6;max-height:240px;overflow-y:auto}
+.code{font-family:ui-monospace,monospace;font-size:11px;background:var(--bg);
+      border:1px solid var(--line);border-radius:4px;padding:10px;margin:6px 0;
+      white-space:pre;overflow-x:auto}
+.behavior{border:1px solid var(--line);border-radius:4px;padding:8px;margin:6px 0}
+.behavior .name{font-family:ui-monospace,monospace;font-weight:600;color:var(--accent)}
+.behavior .desc{font-size:12px;color:var(--muted);margin-top:4px}
+.behavior.changed{border-color:var(--changed);background:var(--changed-soft)}
+.behavior.removed{border-color:var(--removed);background:var(--removed-soft);opacity:.7}
+.behavior.new{border-color:var(--new);background:var(--new-soft)}
+.key[title]:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 4px);left:50%;
+                          transform:translateX(-50%);background:var(--fg);color:var(--bg);
+                          padding:4px 8px;border-radius:3px;font-size:11px;
+                          white-space:pre;z-index:10;pointer-events:none;max-width:240px;
+                          line-height:1.4;text-align:left}
+.summary{background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:12px 16px;margin-bottom:16px}
+.summary .title{font-weight:600;margin-bottom:4px}
+.summary .desc{font-size:12px;color:var(--muted)}
+.done{color:var(--new);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>zyraft · prototype preview <span class="done">(FINAL)</span></h1>
+  <div class="controls">
+    <span style="font-size:11px;color:var(--muted)">Mode</span>
+    <button id="mode-current" class="active">Current</button>
+    <button id="mode-prototype">Prototype</button>
+    <button id="mode-diff">Diff</button>
+    <span style="font-size:11px;color:var(--muted);margin-left:8px">Layer</span>
+    <select id="layer-select">
+      <option value="DEF">DEF (base)</option>
+      <option value="NAV">NAV</option>
+      <option value="NUM">NUM</option>
+      <option value="SYM">SYM (with F-keys)</option>
+      <option value="MOUSE">MOUSE</option>
+      <option value="SYS">SYS</option>
+    </select>
+  </div>
+</header>
+
+<div class="summary">
+  <div class="title">Prototype — FINAL (all decisions made) <span class="done">✓</span></div>
+  <div class="desc">
+    <strong>Tab/Esc chord:</strong> tap LH1 (sticky-shift) then tap RH0/RH1 → TAB/ESC. RH0 = mod-morph (RET|TAB); RH1 = mod-morph (BSPC|ESC).
+    <br><br>
+    <strong>LH1:</strong> smart_shift (hold-tap: tap=sticky, hold=held). Replaces magic_shift. Loses alpha-repeat and caps-word.
+    <br><br>
+    <strong>tmux:</strong> smart-toggle on NAV.RB4 (Ctrl+S prefix).
+    <br><br>
+    <strong>NUM:</strong> sticky-layer combo on LH0+RH0 cross-thumb.
+    <br><br>
+    <strong>FN merged into SYM:</strong> F1–F12 added at bottom of SYM layer.
+    <br><br>
+    <strong>SYS:</strong> 3-thumb combo LH1+LH0+RH0 held (replaces conditional FN+NUM).
+    <br><br>
+    <strong>Combo slots:</strong> freed combos left empty.
+    <br><br>
+    <strong>File structure:</strong> inlined into single zyraft.keymap for keymap-editor compatibility.
+  </div>
+</div>
+
+<div class="legend">
+  <span><span class="sw" style="background:var(--hand-L)"></span>Left hand</span>
+  <span><span class="sw" style="background:var(--hand-R)"></span>Right hand</span>
+  <span><span class="sw" style="background:var(--thumb)"></span>Thumb</span>
+  <span><span class="sw" style="background:var(--changed-soft);border-color:var(--changed)"></span>Changed</span>
+  <span><span class="sw" style="background:var(--new-soft);border-color:var(--new)"></span>New</span>
+  <span><span class="sw" style="background:var(--removed-soft);border-color:var(--removed)"></span>Removed</span>
+</div>
+
+<div id="main-content" class="main">
+  <div id="pane-current" class="pane">
+    <div class="pane-title"><h2 id="current-title">Current · DEF</h2></div>
+    <div id="current-hand"></div>
+  </div>
+  <div id="pane-prototype" class="pane">
+    <div class="pane-title"><h2 id="prototype-title">Prototype · DEF</h2></div>
+    <div id="prototype-hand"></div>
+  </div>
+</div>
+
+<!-- Decisions summary -->
+<div class="section">
+  <h2>All decisions — locked</h2>
+  <div class="open-q" style="border-left-color:var(--new)">
+    <div class="label" style="color:var(--new)">✓ Q1 · FN merged with SYM (d-i)</div>
+    F1–F12 added to the bottom row of SYM. SYM becomes the catch-all auxiliary layer.
+  </div>
+  <div class="open-q" style="border-left-color:var(--new)">
+    <div class="label" style="color:var(--new)">✓ Q2 · tmux on NAV.RB4 (a)</div>
+    <code>&amp;tmux_prefix</code> (smart-toggle) on NAV.RB4: tap once = Ctrl+S modifier, press next key = tmux command.
+  </div>
+  <div class="open-q" style="border-left-color:var(--new)">
+    <div class="label" style="color:var(--new)">✓ Q3 · SYS via 3-thumb combo (c-i)</div>
+    Hold LH1+LH0+RH0 simultaneously to activate SYS. Hard to fire accidentally; SYS is rare.
+  </div>
+  <div class="open-q" style="border-left-color:var(--new)">
+    <div class="label" style="color:var(--new)">✓ Q4 · LH1 = smart_shift</div>
+    Hold-tap: tap = sticky shift (chord operator for Tab/Esc), hold = held shift (regular shift).
+  </div>
+  <div class="open-q" style="border-left-color:var(--new)">
+    <div class="label" style="color:var(--new)">✓ Q5 · Combo slots left empty</div>
+    <code>esc_thumb</code> repurposed to <code>num_sticky</code>; <code>tmux</code> removed. Other slots stay clean.
+  </div>
+</div>
+
+<!-- Behaviors section -->
+<div class="section">
+  <h2>Behaviors — added / changed / removed</h2>
+
+  <div class="behavior changed">
+    <div class="name">~ smart_shift (CHANGED from magic_shift on LH1)</div>
+    <div class="desc">Replaces the multi-mode magic_shift with a simple hold-tap. Tap LH1 → <code>&amp;sk LSHFT</code> (sticky shift, consumed by next key). Hold LH1 + thumb → <code>&amp;kp LSHFT</code> (held shift). Loses alpha-repeat and caps-word.</div>
+    <div class="code">ZMK_HOLD_TAP(smart_shift,
+    bindings = &lt;&kp LSHFT&gt;, &lt;&sk LSHFT&gt;;
+    flavor = "balanced";
+    tapping-term-ms = &lt;200&gt;;
+    quick-tap-ms = &lt;QUICK_TAP_MS&gt;;
+    hold-trigger-key-positions = &lt;KEYS_R THUMBS&gt;;)</div>
+  </div>
+
+  <div class="behavior new">
+    <div class="name">+ rh0_smart (new)</div>
+    <div class="desc">Mod-morph on RH0: tap = RET. <strong>Tap LH1 (sticky-shift) then tap RH0</strong> → TAB. The sticky shift is consumed by RH0.</div>
+    <div class="code">ZMK_MOD_MORPH(rh0_smart,
+    mods = &lt;(MOD_LSFT|MOD_RSFT)&gt;,
+    bindings = &lt;&kp RET&gt;, &lt;&kp TAB&gt;);</div>
+  </div>
+
+  <div class="behavior new">
+    <div class="name">+ rh1_smart (new)</div>
+    <div class="desc">Mod-morph on RH1: tap = BSPC. <strong>Tap LH1 (sticky-shift) then tap RH1</strong> → ESC.</div>
+    <div class="code">ZMK_MOD_MORPH(rh1_smart,
+    mods = &lt;(MOD_LSFT|MOD_RSFT)&gt;,
+    bindings = &lt;&kp BSPC&gt;, &lt;&kp ESC&gt;);</div>
+  </div>
+
+  <div class="behavior new">
+    <div class="name">+ tmux_prefix (new — requires zmk-smart-toggle module)</div>
+    <div class="desc">Smart-toggle: tap = Ctrl+S (held as modifier), next key = tmux command, auto-release. Placed on NAV.RB4.</div>
+    <div class="code">ZMK_BEHAVIOR(tmux_prefix, smart_toggle,
+    bindings = &lt;&kp LC(S)&gt;, &lt;&kp LC(S)&gt;);</div>
+  </div>
+
+  <div class="behavior new">
+    <div class="name">+ num_sticky combo (replaces esc_thumb combo)</div>
+    <div class="desc">Cross-thumb combo LH0+RH0 → sticky NUM layer. Tap combo → NUM sticky; next key from NUM; auto-release.</div>
+    <div class="code">ZMK_COMBO(num_sticky, &amp;sl NUM, LH0 RH0, DEF, COMBO_TERM_FAST, COMBO_IDLE_FAST)</div>
+  </div>
+
+  <div class="behavior new">
+    <div class="name">+ sys_three_thumb (new combo)</div>
+    <div class="desc">3-thumb combo LH1+LH0+RH0 held → activates SYS layer. Hard to fire accidentally (3 thumbs at once); SYS is rare so OK.</div>
+    <div class="code">ZMK_COMBO(sys_layer, &amp;mo SYS, LH1 LH0 RH0, DEF, COMBO_TERM_FAST, COMBO_IDLE_FAST)</div>
+  </div>
+
+  <div class="behavior changed">
+    <div class="name">~ lt FN RET (removed — FN merged into SYM)</div>
+    <div class="desc">FN layer no longer exists separately. F1–F12 added to SYM bottom row.</div>
+  </div>
+
+  <div class="behavior changed">
+    <div class="name">~ lt NUM BSPC (removed — RH1 now mod-morph)</div>
+    <div class="desc">Replaced by rh1_smart. NUM access via num_sticky combo.</div>
+  </div>
+</div>
+
+<!-- Combos section -->
+<div class="section">
+  <h2>Combos — final state</h2>
+  <div class="combo-list">
+- esc (LT3 LT2 → kp ESC)              [REMOVED — Esc now in RH1 via mod-morph]
+- esc_thumb (LH0 RH0 → kp ESC)         [REMOVED — repurposed to num_sticky]
+- tmux (LB4 LB3 → kp LC(S))            [REMOVED — replaced by smart-toggle tmux_prefix on NAV.RB4]
++ num_sticky (LH0 RH0 → sl NUM)        [NEW — sticky NUM layer access]
++ sys_layer (LH1 LH0 RH0 → mo SYS)     [NEW — 3-thumb SYS entry]
+  LM3 LM2 → hml LS(LALT) TAB           [KEPT — Alt+Shift+Tab for window cycling]
+  LM2 LM1 → leader                     [KEPT]
+  LM3 LM2 LM1 → leader_sft             [KEPT — shift-leader]
+  LB4 LB3 → ok_cut, LB3 LB2 → ok_copy, LB2 LB1 → ok_paste [KEPT]
+  RT1 RT2 → BSPC, RT2 RT3 → DEL        [KEPT]
+  LM3 LM2 → LS(LALT) TAB               [KEPT]
+  vertical symbol combos (AT, HASH, DOLLR, PRCNT, GRAVE, BSLH, EQUAL, TILDE, CARET, PLUS, STAR, AMPS, UNDER, MINUS, FSLH, PIPE) [ALL KEPT]
+  RB3 RB4 → num_word                  [KEPT]
+  RT3 RT4 → magic_sym SYM SYM          [KEPT — sym layer entry on right hand finger combo]
+  </div>
+</div>
+
+<!-- Keymap-editor compatibility -->
+<div class="section">
+  <h2>Keymap-editor compatibility — restructure plan</h2>
+  <p style="margin-top:0">To use <code>nickcoutsos/keymap-editor</code>, the .keymap file needs to follow a specific structure. Current <code>zyraft.keymap</code> doesn't. Restructure involves:</p>
+
+  <ol style="margin-top:0">
+    <li><strong>Inline all behaviors, combos, macros</strong> in <code>zyraft.keymap</code> (currently shared with totem/corneish_zen via base.keymap — that sharing is lost).</li>
+    <li><strong>Named layers</strong> (not numeric): <code>base</code>, <code>nav</code>, <code>fn</code>, <code>num</code>, <code>sym</code>, <code>mouse</code>, <code>sys</code>.</li>
+    <li><strong><code>compatible = "..."</code> declarations</strong> on each section (combos, behaviors, conditional_layers, keymap).</li>
+    <li><strong>Drop <code>#define ZMK_BASE_LAYER(...)</code></strong> macro indirection.</li>
+    <li><strong><code>dt-formatter</code> comments</strong> at top for clean round-trip formatting.</li>
+  </ol>
+
+  <h3 style="margin-top:16px;font-size:13px">File outline</h3>
+  <div class="code">#include &lt;behaviors.dtsi&gt;
+#include &lt;dt-bindings/zmk/keys.h&gt;
+// dt-formatter: indent = "  "
+// dt-formatter: multilineIntegerCellsIndent = "reindent"
+// dt-formatter: multilineListCommaStyle = "leading"
+
+&sk { ... };
+&lt { ... };   // default hold-tap config
+
+/ {
+  combos { compatible = "zmk,combos"; ... };
+  macros { compatible = "zmk,behavior-macro"; ... };
+  behaviors { compatible = "zmk,behaviors"; ... };
+  conditional_layers { compatible = "zmk,conditional-layers"; ... };
+  keymap {
+    compatible = "zmk,keymap";
+    base { bindings = &lt;...&gt;; };   // 17 keys per side
+    nav  { bindings = &lt;...&gt;; };
+    fn   { bindings = &lt;...&gt;; };   // ← merged into sym? no, fn stays separate
+    num  { bindings = &lt;...&gt;; };
+    sym  { bindings = &lt;...&gt;; };   // ← F-keys added at bottom row
+    mouse { bindings = &lt;...&gt;; };
+    sys  { bindings = &lt;...&gt;; };
+  };
+};</div>
+
+  <h3 style="margin-top:16px;font-size:13px">Estimated work</h3>
+  <ul style="margin-top:0">
+    <li>~400 lines of keymap code to write</li>
+    <li>~15-20 behaviors to define (HRMs, mod-morphs, hold-taps, tap-dances)</li>
+    <li>~25 combos to migrate</li>
+    <li>7 layers inline (DEF, NAV, FN, NUM, SYM, MOUSE, SYS)</li>
+    <li>Loss of sharing with totem/corneish_zen in your main repo (separate files needed if you want both)</li>
+  </ul>
+</div>
+
+<script>
+const POSITIONS_L = ['LT4','LT3','LT2','LT1','LT0',
+                     'LM4','LM3','LM2','LM1','LM0',
+                     'LB4','LB3','LB2','LB1','LB0',
+                     'LH1','LH0'];
+const POSITIONS_R = ['RT0','RT1','RT2','RT3','RT4',
+                     'RM0','RM1','RM2','RM3','RM4',
+                     'RB0','RB1','RB2','RB3','RB4',
+                     'RH0','RH1'];
+
+const CURRENT = {
+  DEF: {
+    LT4:'Q', LT3:'W', LT2:'E', LT1:'R', LT0:'T',
+    LM4:'hml C-A', LM3:'hml A-S', LM2:'hml G-D', LM1:'hml S-F', LM0:'G',
+    LB4:'Z', LB3:'X', LB2:'C', LB1:'V', LB0:'B',
+    LH1:'magic_shift\n(alpha-repeat\nsticky-shift\ncaps-word)',
+    LH0:'lt_spc NAV\nspace | esc | NAV',
+    RT0:'Y', RT1:'U', RT2:'I', RT3:'O', RT4:'P',
+    RM0:'H', RM1:'hmr S-J', RM2:'hmr G-K', RM3:'hmr A-L', RM4:'hmr C-;',
+    RB0:'N', RB1:'M', RB2:',morph\n,/;', RB3:'.morph\n./:', RB4:'qexcl\n?/!',
+    RH0:'lt FN RET\nenter | FN layer',
+    RH1:'lt NUM BSPC\nbspc | NUM layer'
+  },
+  NAV: {
+    LT4:'LA(F4)', LT3:'___', LT2:'LS(TAB)', LT1:'swapper', LT0:'___',
+    LM4:'sk LGUI', LM3:'sk LALT', LM2:'sk LSHFT', LM1:'sk LCTRL', LM0:'___',
+    LB4:'ok_undo', LB3:'ok_redo', LB2:'___', LB1:'___', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'PG_UP', RT1:'NAV_BSPC\n(mt)', RT2:'NAV_UP\n(mt)', RT3:'NAV_DEL\n(mt)', RT4:'___',
+    RM0:'PG_DN', RM1:'NAV_LEFT\n(mt home)', RM2:'NAV_DOWN\n(mt end)', RM3:'NAV_RIGHT\n(mt end)', RM4:'RET',
+    RB0:'INS', RB1:'TAB', RB2:'___', RB3:'___', RB4:'___',
+    RH0:'___', RH1:'CANCEL'
+  },
+  FN: {
+    LT4:'F12', LT3:'F7', LT2:'F8', LT1:'F9', LT0:'___',
+    LM4:'hml G-F11', LM3:'hml A-F4', LM2:'hml S-F5', LM1:'hml C-F6', LM0:'___',
+    LB4:'F10', LB3:'F1', LB2:'F2', LB1:'F3', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'___', RT1:'C_PREV', RT2:'C_VOL_UP', RT3:'C_NEXT', RT4:'___',
+    RM0:'___', RM1:'DSK_PREV', RM2:'VOL_DOWN', RM3:'DSK_NEXT', RM4:'___',
+    RB0:'PIN_APP', RB1:'PIN_WIN', RB2:'DSK_MGR', RB3:'___', RB4:'___',
+    RH0:'C_MUTE', RH1:'C_PP'
+  },
+  NUM: {
+    LT4:'___', LT3:'7', LT2:'8', LT1:'9', LT0:'___',
+    LM4:'hml G-0', LM3:'hml A-4', LM2:'hml S-5', LM1:'hml C-6', LM0:'___',
+    LB4:'___', LB3:'1', LB2:'2', LB1:'3', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'___', RT1:'___', RT2:'___', RT3:'___', RT4:'___',
+    RM0:'___', RM1:'___', RM2:'___', RM3:'___', RM4:'___',
+    RB0:'___', RB1:'___', RB2:'___', RB3:'___', RB4:'___',
+    RH0:'___', RH1:'___'
+  },
+  SYM: {
+    LT4:'{', LT3:'&', LT2:'*', LT1:'(', LT0:'}',
+    LM4:"'", LM3:'$', LM2:'%', LM1:'^', LM0:'+',
+    LB4:'___', LB3:'~', LB2:'!', LB1:'@', LB0:'#',
+    LH1:'___', LH0:'(',
+    RT0:'6', RT1:'7', RT2:'8', RT3:'9', RT4:'0',
+    RM0:'"', RM1:'?', RM2:"'", RM3:'-', RM4:'*',
+    RB0:'|', RB1:'_', RB2:'!', RB3:'"', RB4:'+',
+    RH0:'}', RH1:'/'
+  },
+  MOUSE: {
+    LT4:'___', LT3:'___', LT2:'___', LT1:'___', LT0:'___',
+    LM4:'___', LM3:'___', LM2:'___', LM1:'___', LM0:'___',
+    LB4:'___', LB3:'___', LB2:'___', LB1:'___', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'___', RT1:'PG_UP', RT2:'MS_UP', RT3:'PG_DN', RT4:'___',
+    RM0:'WH_LEFT', RM1:'MS_LEFT', RM2:'MS_DOWN', RM3:'MS_RIGHT', RM4:'WH_RIGHT',
+    RB0:'___', RB1:'LCLICK', RB2:'MCLICK', RB3:'RCLICK', RB4:'___',
+    RH0:'WH_UP', RH1:'WH_DOWN'
+  },
+  SYS: {
+    LT4:'OS_WIN', LT3:'OS_MAC', LT2:'OS_LIN', LT1:'___', LT0:'___',
+    LM4:'BT 0', LM3:'BT 1', LM2:'BT 2', LM1:'BT 3', LM0:'BT_CLR',
+    LB4:'STUDIO_UNL', LB3:'___', LB2:'___', LB1:'___', LB0:'SYS_RESET',
+    LH1:'___', LH0:'___',
+    RT0:'OUT_USB', RT1:'OUT_BLE', RT2:'___', RT3:'___', RT4:'___',
+    RM0:'BOOTLOADER', RM1:'___', RM2:'___', RM3:'___', RM4:'___',
+    RB0:'SYS_RESET', RB1:'___', RB2:'___', RB3:'___', RB4:'___',
+    RH0:'___', RH1:'___'
+  }
+};
+
+const PROTOTYPE = {
+  DEF: {
+    LT4:'Q', LT3:'W', LT2:'E', LT1:'R', LT0:'T',
+    LM4:'hml C-A', LM3:'hml A-S', LM2:'hml G-D', LM1:'hml S-F', LM0:'G',
+    LB4:'Z', LB3:'X', LB2:'C', LB1:'V', LB0:'B',
+    LH1:'smart_shift\ntap=&sk LSHFT | hold=&kp LSHFT\n[CHANGED from magic_shift]',
+    LH0:'lt_spc NAV\nspace | esc | NAV',
+    RT0:'Y', RT1:'U', RT2:'I', RT3:'O', RT4:'P',
+    RM0:'H', RM1:'hmr S-J', RM2:'hmr G-K', RM3:'hmr A-L', RM4:'hmr C-;',
+    RB0:'N', RB1:'M', RB2:',morph\n,/;', RB3:'.morph\n./:', RB4:'qexcl\n?/!',
+    RH0:'rh0_smart\nRET | TAB (w/ sticky-shift)\n[CHANGED]',
+    RH1:'rh1_smart\nBSPC | ESC (w/ sticky-shift)\n[CHANGED]'
+  },
+  NAV: {
+    LT4:'LA(F4)', LT3:'___', LT2:'LS(TAB)', LT1:'swapper', LT0:'___',
+    LM4:'sk LGUI', LM3:'sk LALT', LM2:'sk LSHFT', LM1:'sk LCTRL', LM0:'___',
+    LB4:'ok_undo', LB3:'ok_redo', LB2:'___', LB1:'___', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'PG_UP', RT1:'NAV_BSPC\n(mt)', RT2:'NAV_UP\n(mt)', RT3:'NAV_DEL\n(mt)', RT4:'___',
+    RM0:'PG_DN', RM1:'NAV_LEFT\n(mt home)', RM2:'NAV_DOWN\n(mt end)', RM3:'NAV_RIGHT\n(mt end)', RM4:'RET',
+    RB0:'INS', RB1:'TAB', RB2:'___', RB3:'___', RB4:'tmux_prefix\n(smart-toggle)\n[NEW]',
+    RH0:'___', RH1:'CANCEL'
+  },
+  NUM: {
+    LT4:'___', LT3:'7', LT2:'8', LT1:'9', LT0:'___',
+    LM4:'hml G-0', LM3:'hml A-4', LM2:'hml S-5', LM1:'hml C-6', LM0:'___',
+    LB4:'___', LB3:'1', LB2:'2', LB1:'3', LB0:'___',
+    LH1:'___', LH0:'___',
+    RT0:'___', RT1:'___', RT2:'___', RT3:'___', RT4:'___',
+    RM0:'___', RM1:'___', RM2:'___', RM3:'___', RM4:'___',
+    RB0:'___', RB1:'___', RB2:'___', RB3:'___', RB4:'___',
+    RH0:'___', RH1:'___'
+  },
+  SYM: {
+    // SYM in prototype now has F-keys at bottom (Q1 d-i: FN merged with SYM)
+    LT4:'{', LT3:'&', LT2:'*', LT1:'(', LT0:'}',
+    LM4:"'", LM3:'$', LM2:'%', LM1:'^', LM0:'+',
+    LB4:'F10', LB3:'F1', LB2:'F2', LB1:'F3', LB0:'F11\n[F1-F12 added]',
+    LH1:'___', LH0:'(',
+    RT0:'6', RT1:'7', RT2:'8', RT3:'9', RT4:'0',
+    RM0:'"', RM1:'?', RM2:"'", RM3:'-', RM4:'*',
+    RB0:'F12\n|', RB1:'_', RB2:'F4', RB3:'F5', RB4:'+',
+    RH0:'}', RH1:'/'
+  },
+  MOUSE: CURRENT.MOUSE,
+  SYS: CURRENT.SYS
+};
+
+function renderKey(pos, binding, layer, mode, otherBinding) {
+  const key = document.createElement('div');
+  key.className = 'key';
+  if (mode === 'diff' && otherBinding !== null && otherBinding !== undefined && binding !== otherBinding) {
+    if (binding.includes('[CHANGED]') || binding.includes('[NEW]')) {
+      key.classList.add('new');
+    } else if (binding.includes('[REMOVED]')) {
+      key.classList.add('removed');
+    } else {
+      key.classList.add('changed');
+    }
+  }
+  const posLabel = document.createElement('div');
+  posLabel.className = 'pos';
+  posLabel.textContent = pos;
+  key.appendChild(posLabel);
+  const bindingLabel = document.createElement('div');
+  bindingLabel.className = 'label';
+  const lines = binding.split('\n').filter(l => !l.startsWith('['));
+  lines.forEach((line, i) => {
+    if (i > 0) bindingLabel.appendChild(document.createElement('br'));
+    bindingLabel.appendChild(document.createTextNode(line));
+  });
+  key.appendChild(bindingLabel);
+  key.title = layer + ' · ' + pos + '\n' + binding;
+  return key;
+}
+
+function renderHand(container, layer, map, positions, side, mode, otherMap) {
+  const hand = document.createElement('div');
+  hand.className = 'hand' + (side === 'R' ? ' r' : '');
+  for (let row = 0; row < 3; row++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'row';
+    for (let col = 0; col < 5; col++) {
+      const idx = row * 5 + col;
+      const pos = positions[idx];
+      const binding = map[pos] || '?';
+      rowEl.appendChild(renderKey(pos, binding, layer, mode, otherMap ? otherMap[pos] : null));
+    }
+    hand.appendChild(rowEl);
+  }
+  const thumbRow = document.createElement('div');
+  thumbRow.className = 'row thumb';
+  for (let col = 0; col < 2; col++) {
+    const idx = 15 + col;
+    const pos = positions[idx];
+    const binding = map[pos] || '?';
+    const key = renderKey(pos, binding, layer, mode, otherMap ? otherMap[pos] : null);
+    key.classList.add('thumb');
+    thumbRow.appendChild(key);
+  }
+  hand.appendChild(thumbRow);
+  container.appendChild(hand);
+}
+
+function renderBothHands(container, layer, map, mode, otherMap) {
+  container.innerHTML = '';
+  renderHand(container, layer, map, POSITIONS_L, 'L', mode, otherMap);
+  renderHand(container, layer, map, POSITIONS_R, 'R', mode, otherMap);
+}
+
+let currentMode = 'current';
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-current').classList.toggle('active', mode === 'current');
+  document.getElementById('mode-prototype').classList.toggle('active', mode === 'prototype');
+  document.getElementById('mode-diff').classList.toggle('active', mode === 'diff');
+  render(document.getElementById('layer-select').value);
+}
+
+function render(layer) {
+  const currentMap = CURRENT[layer];
+  const protoMap = PROTOTYPE[layer];
+  const currentEl = document.getElementById('current-hand');
+  const protoEl = document.getElementById('prototype-hand');
+  if (currentMode === 'current') {
+    document.getElementById('pane-current').style.display = '';
+    document.getElementById('pane-prototype').style.display = 'none';
+    document.getElementById('current-title').textContent = 'Current · ' + layer;
+    renderBothHands(currentEl, layer, currentMap, 'current', null);
+  } else if (currentMode === 'prototype') {
+    document.getElementById('pane-current').style.display = 'none';
+    document.getElementById('pane-prototype').style.display = '';
+    document.getElementById('prototype-title').textContent = 'Prototype · ' + layer;
+    renderBothHands(protoEl, layer, protoMap, 'prototype', null);
+  } else if (currentMode === 'diff') {
+    document.getElementById('pane-current').style.display = '';
+    document.getElementById('pane-prototype').style.display = '';
+    document.getElementById('current-title').textContent = 'Current · ' + layer;
+    document.getElementById('prototype-title').textContent = 'Prototype · ' + layer;
+    renderBothHands(currentEl, layer, currentMap, 'diff', protoMap);
+    renderBothHands(protoEl, layer, protoMap, 'diff', currentMap);
+  }
+}
+
+document.getElementById('mode-current').addEventListener('click', () => setMode('current'));
+document.getElementById('mode-prototype').addEventListener('click', () => setMode('prototype'));
+document.getElementById('mode-diff').addEventListener('click', () => setMode('diff'));
+document.getElementById('layer-select').addEventListener('change', (e) => render(e.target.value));
+render('DEF');
+</script>
+</body>
+</html>
